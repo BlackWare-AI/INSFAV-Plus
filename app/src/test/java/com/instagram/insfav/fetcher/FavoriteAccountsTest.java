@@ -103,7 +103,7 @@ public class FavoriteAccountsTest {
     FavoriteAccounts.set(context, "Second.User", true);
     FavoriteAccounts.set(context, "example", true);
     String exported = FavoriteAccounts.withExportedFavorites(
-        context, "[{\\"favorite\\":\\"example\\",\\"id\\":7}]");
+        context, "[{\"favorite\":\"example\",\"id\":7}]");
     org.json.JSONObject root = new org.json.JSONObject(exported);
     assertEquals(2, root.getJSONArray("insfav_plus_favorites").length());
     assertEquals(7, root.getJSONArray("favorite_page_pref").getJSONObject(0).getInt("id"));
