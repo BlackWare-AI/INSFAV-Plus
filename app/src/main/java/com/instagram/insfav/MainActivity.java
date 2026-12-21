@@ -83,7 +83,7 @@ public final class MainActivity extends Activity {
             if (original.length > 0) {
               byte[] copy = original.clone();
               try {
-                io.execute(() -> {
+                java.util.concurrent.CompletableFuture.runAsync(() -> {
                   try { FavoriteAccounts.archive(MainActivity.this, user, copy); }
                   catch (Exception archiveError) { store.log("hd_archive", "WRITE_FAILED"); send("message", "HD archive could not be saved. Check the selected thumbnail folder and its write permission."); }
                   finally { java.util.Arrays.fill(copy, (byte) 0); }
@@ -763,8 +763,8 @@ public final class MainActivity extends Activity {
                         });
                     break;
                   case "export":
-                    if (store.original().isEmpty())
-                      throw new IOException("No collections to export");
+                    if (store.original().isEmpty() && FavoriteAccounts.list(MainActivity.this).isEmpty())
+                      throw new IOException("No collections or favorites to export");
                     export(FavoriteAccounts.withExportedFavorites(MainActivity.this, store.original()), "INSFAV-Plus-backup.json", "application/json");
                     break;
                   case "settings-export":
