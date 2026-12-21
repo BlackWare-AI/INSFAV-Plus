@@ -1,5 +1,5 @@
 'use strict';
-// Favorite account interactions, HD archive controls, and reliable pointer cancellation.
+// Favorite account interactions, HD archive controls, and persistent avatar confirmation.
 const C=InsfavCore,$=id=>document.getElementById(id),native=!!window.Android,I=window.InsfavI18n,t=(text,args)=>I.text(text,args),uiText=(node,text)=>I.bind(node,text);
 let bootstrapReady=false,bootstrapTimer;
 let choiceOpener=null;
