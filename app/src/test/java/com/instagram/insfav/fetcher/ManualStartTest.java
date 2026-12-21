@@ -34,14 +34,7 @@ public class ManualStartTest {
       q.sync(java.util.Arrays.asList("finished", "pending"));
       q.mark("finished", "SUCCESS", "VALID_WEBP");
     }
-    Fetcher.initialize(c, new Fetcher.Host() {
-      public java.util.Collection<String> users() { return java.util.Collections.emptyList(); }
-      public String tree() { return ""; }
-      public String directory() { return ""; }
-      public long revision() { return 0; }
-      public boolean hasImage(String user) { return false; }
-      public void imageWritten(String user, android.net.Uri uri, String tree) {}
-    });
+    SessionState.requireManualStart(c);
     assertTrue(SessionState.userStarted(c));
     assertTrue(WorkScheduler.enabled(SessionState.prefs(c)));
     try (QueueStore q = new QueueStore(c)) {
