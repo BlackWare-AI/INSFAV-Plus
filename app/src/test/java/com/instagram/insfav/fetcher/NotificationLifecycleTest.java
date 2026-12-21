@@ -127,7 +127,7 @@ public class NotificationLifecycleTest {
     assertTrue(KeepAwakeController.enabled(c));
     Notification schedule = DownloadNotification.create(c, "Paused — Outside Schedule");
     assertTrue((schedule.flags & Notification.FLAG_ONGOING_EVENT) != 0);
-    assertFalse(schedule.autoCancel);
+    assertEquals(0, schedule.flags & Notification.FLAG_AUTO_CANCEL);
 
     SessionState.prefs(c).edit()
         .putString("blocked", "RATE_LIMITED")
