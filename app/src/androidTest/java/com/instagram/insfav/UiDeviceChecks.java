@@ -18,6 +18,7 @@ public final class UiDeviceChecks {
     Store store = Store.get(c);
     String before = store.original();
     List<String> favoritesBefore = FavoriteAccounts.list(c);
+    FavoriteAccounts.set(c, "fixture_one", false);
     Activity activity = null;
     String expected = "fixture_one\nfixture_two\nfixture_three";
     try {
@@ -66,12 +67,14 @@ public final class UiDeviceChecks {
 
       java.util.concurrent.atomic.AtomicReference<String> palette =
           new java.util.concurrent.atomic.AtomicReference<>();
+      java.util.concurrent.CountDownLatch paletteReady = new java.util.concurrent.CountDownLatch(1);
       instrumentation.runOnMainSync(
           () ->
               web.evaluateJavascript(
-                  "(()=>{const star=document.querySelector('#viewer-favorite svg'),filter=document.querySelector('#favorites-filter svg'),clear=document.getElementById('clear-btn'),sample=document.createElement('span');document.body.append(sample);sample.style.color='var(--text)';const white=getComputedStyle(sample).color;sample.style.color='var(--danger)';const danger=getComputedStyle(sample).color;sample.remove();return [white,danger,getComputedStyle(star).fill,getComputedStyle(star).stroke,getComputedStyle(filter).fill,star.getBoundingClientRect().width]})()",
-                  palette::set));
-      if (palette.get() == null) throw new AssertionError("Favorite star palette was not readable");
+                  "(()=>{const star=document.querySelector('#viewer-favorite svg'),filter=document.querySelector('#favorites-filter svg'),sample=document.createElement('span');document.body.append(sample);sample.style.color='var(--text)';const white=getComputedStyle(sample).color;sample.style.color='var(--danger)';const danger=getComputedStyle(sample).color;sample.remove();return [white,danger,getComputedStyle(star).fill,getComputedStyle(star).stroke,getComputedStyle(filter).fill,star.getBoundingClientRect().width]})()",
+                  value -> { palette.set(value); paletteReady.countDown(); }));
+      if (!paletteReady.await(5, java.util.concurrent.TimeUnit.SECONDS))
+        throw new AssertionError("Favorite star palette was not readable");
       JSONArray colors = new JSONArray(palette.get());
       if (!"rgb(255, 255, 255)".equals(colors.getString(0))
           || !colors.getString(1).equals(colors.getString(2))
@@ -89,11 +92,14 @@ public final class UiDeviceChecks {
         throw new AssertionError("HD Viewer favorite could not be removed");
       java.util.concurrent.atomic.AtomicReference<String> unselected =
           new java.util.concurrent.atomic.AtomicReference<>();
+      java.util.concurrent.CountDownLatch unselectedReady = new java.util.concurrent.CountDownLatch(1);
       instrumentation.runOnMainSync(
           () ->
               web.evaluateJavascript(
                   "(()=>{const star=document.querySelector('#viewer-favorite svg');return [getComputedStyle(star).fill,getComputedStyle(star).stroke]})()",
-                  unselected::set));
+                  value -> { unselected.set(value); unselectedReady.countDown(); }));
+      if (!unselectedReady.await(5, java.util.concurrent.TimeUnit.SECONDS))
+        throw new AssertionError("Unselected favorite star could not be checked");
       JSONArray whiteOutline = new JSONArray(unselected.get());
       if (!"none".equals(whiteOutline.getString(0))
           || !"rgb(255, 255, 255)".equals(whiteOutline.getString(1)))
