@@ -75,7 +75,7 @@ public final class UiDeviceChecks {
       instrumentation.runOnMainSync(
           () ->
               web.evaluateJavascript(
-                  "(()=>{const star=document.querySelector('#viewer-favorite svg'),filter=document.querySelector('#favorites-filter svg'),sample=document.createElement('span');document.body.append(sample);sample.style.color='var(--text)';const white=getComputedStyle(sample).color;sample.style.color='var(--danger)';const danger=getComputedStyle(sample).color;sample.remove();return [white,danger,getComputedStyle(star).fill,getComputedStyle(star).stroke,getComputedStyle(filter).fill,star.getBoundingClientRect().width]})()",
+                  "(()=>{const star=document.querySelector('#viewer-favorite svg'),filter=document.querySelector('#favorites-filter svg'),sample=document.createElement('span');document.body.append(sample);sample.style.color='var(--text)';const white=getComputedStyle(sample).color;sample.style.color='var(--danger)';const danger=getComputedStyle(sample).color;sample.remove();const rect=star.getBoundingClientRect(),caption=document.getElementById('viewer-caption').getBoundingClientRect();return [white,danger,getComputedStyle(star).fill,getComputedStyle(star).stroke,getComputedStyle(filter).fill,rect.width,rect.left+rect.width/2,innerWidth/2,caption.top-(rect.top+rect.height/2)]})()",
                   value -> { palette.set(value); paletteReady.countDown(); }));
       if (!paletteReady.await(5, java.util.concurrent.TimeUnit.SECONDS))
         throw new AssertionError("Favorite star palette was not readable");
@@ -84,7 +84,9 @@ public final class UiDeviceChecks {
           || !colors.getString(1).equals(colors.getString(2))
           || !colors.getString(1).equals(colors.getString(3))
           || !colors.getString(1).equals(colors.getString(4))
-          || colors.getDouble(5) != 30.0)
+          || colors.getDouble(5) != 30.0
+          || Math.abs(colors.getDouble(6) - colors.getDouble(7)) > 1.0
+          || colors.getDouble(8) < 80.0 || colors.getDouble(8) > 120.0)
         throw new AssertionError("Favorite star does not match the shared Add/Delete palette: " + colors);
 
       instrumentation.runOnMainSync(
