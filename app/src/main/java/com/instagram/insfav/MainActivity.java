@@ -1022,6 +1022,7 @@ public final class MainActivity extends Activity {
                   .apply();
               JSONObject snapshot = imageSnapshot(true);
               snapshot.put("raw", raw);
+              snapshot.put("favoriteUsers", new JSONArray(FavoriteAccounts.list(MainActivity.this)));
               send("imported", snapshot);
             } else if (request == EXPORT && pendingExport != null) {
               try (OutputStream output = getContentResolver().openOutputStream(uri, "wt")) {
