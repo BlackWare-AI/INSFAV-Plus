@@ -50,10 +50,10 @@
     "bundleSha256": "2d33f1c4cf0b0be6c263039f48d996c0fc6bd56b3262bc6089c911d0b8cf0a90"
   },
   "style.css": {
-    "sourceBytes": 25646,
-    "bundleBytes": 24898,
-    "sourceSha256": "a9ca77d57fcfeac366d685b262806ba8855bb884bec0c56f8e23f301be519caf",
-    "bundleSha256": "73e7a1b7b464242658d9d61a383966fba953f2de6b07000f3444d6112683edfc"
+    "sourceBytes": 25756,
+    "bundleBytes": 24942,
+    "sourceSha256": "737a96442c8e44abcbb7215b0fe4d730beed18865488bbf01cfbb9190c56bc13",
+    "bundleSha256": "c5812b786b8c3c34fcd9c834c7c4fd6a738603dcb17b6401408f60133db67325"
   },
   "fonts.css": {
     "sourceBytes": 2012,
