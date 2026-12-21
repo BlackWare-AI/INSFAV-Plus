@@ -46,6 +46,13 @@ final class QueueControl {
     current = "";
   }
 
+  static synchronized void resetAccountActivity() {
+    activeUsernames.clear();
+    current = "";
+    lastAccount = "";
+    lastAccountResult = "";
+  }
+
   static void pause(Context context, boolean stop) {
     KeepAwakeController.setEnabled(context, false, false);
     requestedState = stop ? "Stopped" : "Paused";
