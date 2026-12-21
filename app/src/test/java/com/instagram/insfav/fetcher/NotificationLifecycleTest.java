@@ -94,12 +94,19 @@ public class NotificationLifecycleTest {
     assertTrue(completedText.contains("Downloaded"));
 
     KeepAwakeController.setEnabled(c, true, false);
+    java.lang.reflect.Field wakeLockField = KeepAwakeController.class.getDeclaredField("wakeLock");
+    wakeLockField.setAccessible(true);
+    android.os.PowerManager.WakeLock wakeLock =
+        (android.os.PowerManager.WakeLock) wakeLockField.get(null);
+    assertNotNull(wakeLock);
+    assertTrue(wakeLock.isHeld());
     Notification awake = DownloadNotification.create(c, "Downloading");
     assertEquals(3, awake.actions.length);
     assertEquals("Turn keep awake off", awake.actions[2].title.toString());
     awake.actions[2].actionIntent.send();
     org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
     assertFalse(KeepAwakeController.enabled(c));
+    assertFalse(wakeLock.isHeld());
   }
 
 }
