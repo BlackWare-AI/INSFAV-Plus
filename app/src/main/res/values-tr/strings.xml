@@ -298,4 +298,14 @@
     <string name="ui_d9a58af0db31" formatted="false">Açık tut</string>
     <string name="ui_a2ba63277adf" formatted="false">Açık tut: Açık</string>
     <string name="ui_d3c7c48a9da0" formatted="false">Açık tutmayı kapat</string>
+    <string name="ui_f0a9b02c2e6c" formatted="false">Favori hesaplar</string>
+    <string name="ui_7f3c0782afd7" formatted="false">Favorilere ekle</string>
+    <string name="ui_18720329ca30" formatted="false">Favorilerden çıkar</string>
+    <string name="ui_844fff9ebb3e" formatted="false">Yalnızca favori hesaplar</string>
+    <string name="ui_023616309ac7" formatted="false">Orijinal HD profil görselleri</string>
+    <string name="ui_51b6aca84a0c" formatted="false">Matris avatarına üç saniye basılı tutma</string>
+    <string name="ui_2482a49e87d3" formatted="false">Favori kullanıcı adları JSON yedeğine eklenir</string>
+    <string name="ui_c7ccdbf3badd" formatted="false">Favori hesap listesi</string>
+    <string name="ui_476b45a2d961" formatted="false">Matris görünümünde avatarı 3 saniye basılı tutarak favoriye ekleme</string>
+    <string name="ui_6cca378f3e2c" formatted="false">Orijinal HD profil görsellerini .thumbnails/HDarchive klasöründe arşivleme</string>
 </resources>

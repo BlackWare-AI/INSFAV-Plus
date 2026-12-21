@@ -21,11 +21,12 @@ async function waitForValue(page,predicate){const deadline=Date.now()+10000;whil
   page.on('pageerror',error=>errors.push(error.message));page.on('request',req=>{if(!req.url().startsWith('http://127.0.0.1:'))external.push(req.url());});
   await page.addInitScript(({fixture})=>{
    window.commands=[];
-   window.snapshot={profiles:{'test.user':{file:true,width:512,height:512}},total:10001,unique:10000,matched:1,missing:9999,unreadable:1,duplicates:2,folderBytes:1024,lastScan:100000,revision:1,folder:'.thumbnails',folderStatus:'ready',scanState:'completed',app:{version:'3.1.0',build:2},stats:{usage:1,load:1,clear:0}};
+   window.snapshot={profiles:{'test.user':{file:true,width:512,height:512}},total:10001,unique:10000,matched:1,missing:9999,unreadable:1,duplicates:2,folderBytes:1024,lastScan:100000,revision:1,folder:'.thumbnails',folderStatus:'ready',scanState:'completed',app:{version:'3.1.0',build:2},stats:{usage:1,load:1,clear:0},favoriteUsers:[]};
    window.Android={request(raw){const input=JSON.parse(raw);commands.push(input);
     if(input.command==='bootstrap')nativeEvent('bootstrap',{...snapshot,raw:JSON.stringify({preserved:'yes',favorite_page_pref:JSON.stringify(fixture)})});
     else if(input.command==='fetcher-status')nativeEvent('fetcher-status',{total:10000,success:6,existing:0,failed:1,skipped:1,retry:2,pending:9990,processed:8,cookiesSaved:true,manualCookiesSaved:true,manualSession:false,instagramSession:"Persistent WebView Session · Not verified",writable:false,minimum:6,maximum:25,start:'02:00',end:'07:00',background:false,state:'Paused',running:false,requestedViews:5,effectiveViews:3,activeViews:2,activeAccounts:3,peakAccounts:3,completedPerMinute:12.5,memoryPssKiB:102400});
     else if(input.command==='status')nativeEvent('status',structuredClone(snapshot));
+     else if(input.command==='favorite-set'){const users=new Set(snapshot.favoriteUsers||[]);if(input.favorite)users.add(input.user);else users.delete(input.user);snapshot.favoriteUsers=[...users];nativeEvent('favorites',{users:[...users],user:input.user,favorite:input.favorite});}
     else if(input.command==='clear-index'){snapshot={...snapshot,profiles:{},matched:0,missing:10000,revision:0,scanState:'not_scanned'};nativeEvent('status',structuredClone(snapshot));}
    }};
   },{fixture});
@@ -53,6 +54,14 @@ async function waitForValue(page,predicate){const deadline=Date.now()+10000;whil
   check(await page.evaluate(()=>savedAvatar!==document.querySelector('.avatar img')),'explicit cache clear releases retained browser Image entries');
   check(await page.evaluate(()=>thumbnailMetrics().active<=6&&thumbnailMetrics().retained<=64),'browser image work and retained entries are bounded');
   await page.locator('.avatar').first().click();check(await page.locator('#viewer').isVisible(),'viewer opens cached local thumbnail');
+  check(await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).stroke)==='rgb(255, 255, 255)'&&await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).fill)==='none','HD favorite star uses the exact white Add List color while unselected');
+  await page.locator('#viewer-favorite').click();await waitForValue(page,()=>document.getElementById('viewer-favorite').getAttribute('aria-pressed')==='true');
+  check(await page.evaluate(()=>commands.at(-1).command==='favorite-set'&&commands.at(-1).favorite===true),'HD favorite star sends the native favorite-add command');
+  check(await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).fill)==='rgb(255, 68, 68)'&&await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).stroke)==='rgb(255, 68, 68)','selected HD star uses the exact Delete List danger red');
+  await page.locator('#viewer-favorite').click();await waitForValue(page,()=>document.getElementById('viewer-favorite').getAttribute('aria-pressed')==='false');
+  check(await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).stroke)==='rgb(255, 255, 255)'&&await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).fill)==='none','removing favorite restores the shared white outline');
+  await page.locator('#viewer-favorite').click();await waitForValue(page,()=>document.getElementById('viewer-favorite').getAttribute('aria-pressed')==='true');
+  check(await page.evaluate(()=>snapshot.favoriteUsers.includes('test.user')),'favorite can be added again without duplicating its username');
   for(let i=0;i<100&&!await page.locator('#full-image').evaluate(el=>el.src.includes('/full/'));i++)await page.waitForTimeout(50);
   check(await page.evaluate(()=>commands.filter(c=>c.command==='view-remote').length===1),'viewer submits one interactive request to the shared native broker');
   const cdp=await page.context().newCDPSession(page);
@@ -91,7 +100,14 @@ async function waitForValue(page,predicate){const deadline=Date.now()+10000;whil
   await page.locator('#clear-search').click();check(await page.locator('#search-input').inputValue()==='','search clear restores view');
   await page.evaluate(()=>scrollTo(0,400000));await page.waitForTimeout(100);check(await page.locator('.account').count()<30,'deep scrolling recycles rows');
   check(await page.evaluate(()=>thumbnailMetrics().rows<32&&thumbnailMetrics().pool<=32),'recycled row pool remains bounded during a large jump');
-  check(await page.locator('.bottom-nav .nav-btn').count()===1,'bottom bar only retains the information button');
+  check(await page.locator('.bottom-nav .nav-btn').count()===2,'bottom bar retains Information and the new Favorites filter');
+  check(await page.locator('#favorites-filter svg').evaluate(el=>getComputedStyle(el).fill)==='rgb(255, 68, 68)','bottom Favorites star also uses the shared Delete List danger red');
+  check(await page.locator('#favorites-filter').evaluate(el=>el.offsetWidth===document.getElementById('info-btn').offsetWidth),'Favorites and Information controls keep equal dimensions');
+  await page.locator('#favorites-filter').click();
+  check(await page.evaluate(()=>favoriteOnly),'Favorites filter toggles into the favorite-only view');
+  check(await page.locator('.account .card-user').evaluateAll(nodes=>nodes.length>0&&nodes.every(node=>node.textContent==='@test.user')),'Favorites view excludes every non-favorited account');
+  await page.locator('#favorites-filter').click();
+  check(await page.evaluate(()=>!favoriteOnly),'Favorites filter returns to the complete account list');
   await page.locator('#info-btn').click();
   await page.locator('#dialog-body .about-detail').first().waitFor();check(await page.locator('#dialog-title').isHidden()&&await page.locator('#dialog-body img').count()===0,'About retains its information without displaying the launcher artwork');
   check(await page.locator('#dialog-body .about-detail').evaluateAll(nodes=>nodes.slice(-3).map(n=>n.firstChild.textContent).join('|'))==='Reset Count|Add List|Delete List','list actions follow Reset Count in the requested order');
@@ -128,7 +144,7 @@ async function waitForValue(page,predicate){const deadline=Date.now()+10000;whil
   const commandsBefore=await page.evaluate(()=>commands.length);
   await page.locator('#features-menu').click();
   check(await page.locator('#features-screen').isVisible(),'Features opens a separate screen');
-  check(await page.locator('#features-list li').count()===11,'Features retains existing capabilities and adds optional retrieval');
+  check(await page.locator('#features-list li').count()===15,'Features retains existing capabilities and adds optional retrieval');
   check(await page.locator('#features-screen').evaluate(el=>getComputedStyle(el).backgroundColor)==='rgb(0, 0, 0)','Features preserves AMOLED black');
   check(await page.locator('#features-screen').evaluate(el=>el.getAnimations()[0]?.effect.getTiming().duration===160),'Features uses the common entry duration');
   await page.keyboard.press('Escape');await page.locator('#features-screen').waitFor({state:'hidden'});
