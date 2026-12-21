@@ -78,4 +78,28 @@ public class NotificationLifecycleTest {
     assertEquals(6000, n.getTimeoutAfter());
     assertEquals(2, n.extras.getInt(Notification.EXTRA_PROGRESS));
   }
+  @Test
+  public void notificationShowsActiveThenCompletedAccountAndKeepAwakeActionWorks() throws Exception {
+    QueueControl.clearActiveUsernames();
+    QueueControl.accountStarted("active_account");
+    Notification active = DownloadNotification.create(c, "Downloading");
+    String activeText = active.extras.getCharSequence(Notification.EXTRA_TEXT).toString();
+    assertTrue(activeText.contains("@active_account"));
+    assertTrue(activeText.contains("Downloading"));
+
+    QueueControl.accountFinished("active_account", "Downloaded");
+    Notification completed = DownloadNotification.create(c, "Downloading");
+    String completedText = completed.extras.getCharSequence(Notification.EXTRA_TEXT).toString();
+    assertTrue(completedText.contains("✓ @active_account"));
+    assertTrue(completedText.contains("Downloaded"));
+
+    KeepAwakeController.setEnabled(c, true, false);
+    Notification awake = DownloadNotification.create(c, "Downloading");
+    assertEquals(1, awake.actions.length);
+    assertEquals("Turn keep awake off", awake.actions[0].title.toString());
+    awake.actions[0].actionIntent.send();
+    org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+    assertFalse(KeepAwakeController.enabled(c));
+  }
+
 }
