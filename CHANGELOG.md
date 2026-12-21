@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased — Favorite HD profile archive
+## 1.2.1 (build 27)
+
+- Added persistent favorite accounts, JSON backup/restore support, HD Viewer star and Favorites filter.
+- Added three-second matrix avatar hold to favorite and archive the original HD profile image.
+- Added verified, duplicate-safe original HD image history under `.thumbnails/HDarchive`; unfavoriting never deletes archived files.
+- Unified favorite-star colors with the existing palette: unselected white (`--text`), selected red (`--danger`).
+- Improved crash-safe archive writes and added native archive, JSON, browser UI, media-viewer and matrix long-press regression coverage.
 
 - HD Viewer gains a 30 px favorite star; favorite usernames persist locally and are included in the standard JSON export/import.
 - Matrix avatars keep their normal tap behavior and existing press feedback. Holding an avatar for three seconds adds that account to favorites, shows a brief red confirmation animation, and fetches its original HD profile image for archiving.
