@@ -4,6 +4,8 @@ import android.app.*;
 import android.content.*;
 import android.os.*;
 import android.webkit.WebView;
+import com.instagram.insfav.fetcher.FavoriteAccounts;
+import java.util.List;
 import java.io.*;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
@@ -15,6 +17,7 @@ public final class UiDeviceChecks {
     Context c = instrumentation.getTargetContext();
     Store store = Store.get(c);
     String before = store.original();
+    List<String> favoritesBefore = FavoriteAccounts.list(c);
     Activity activity = null;
     String expected = "fixture_one\nfixture_two\nfixture_three";
     try {
@@ -40,6 +43,61 @@ public final class UiDeviceChecks {
         Thread.sleep(100);
       }
       if (!ready.get()) throw new AssertionError("App bridge not ready");
+
+      // Exercise the actual WebView star -> Android bridge -> persistent favorites path.
+      instrumentation.runOnMainSync(
+          () ->
+              web.evaluateJavascript(
+                  "viewerUser='fixture_one';updateViewerFavorite();document.getElementById('viewer-favorite').click()",
+                  null));
+      deadline = SystemClock.elapsedRealtime() + 5000;
+      while (!FavoriteAccounts.contains(c, "fixture_one")
+          && SystemClock.elapsedRealtime() < deadline) Thread.sleep(50);
+      if (!FavoriteAccounts.contains(c, "fixture_one"))
+        throw new AssertionError("HD Viewer favorite did not persist through the native bridge");
+
+      JSONObject favoriteBackup =
+          new JSONObject(FavoriteAccounts.withExportedFavorites(c, store.original()));
+      JSONArray exportedFavorites = favoriteBackup.getJSONArray("insfav_plus_favorites");
+      boolean exportedFavorite = false;
+      for (int i = 0; i < exportedFavorites.length(); i++)
+        exportedFavorite |= "fixture_one".equals(exportedFavorites.optString(i));
+      if (!exportedFavorite) throw new AssertionError("Favorite missing from JSON backup");
+
+      java.util.concurrent.atomic.AtomicReference<String> palette =
+          new java.util.concurrent.atomic.AtomicReference<>();
+      instrumentation.runOnMainSync(
+          () ->
+              web.evaluateJavascript(
+                  "(()=>{const star=document.querySelector('#viewer-favorite svg'),filter=document.querySelector('#favorites-filter svg'),clear=document.getElementById('clear-btn'),sample=document.createElement('span');document.body.append(sample);sample.style.color='var(--text)';const white=getComputedStyle(sample).color;sample.style.color='var(--danger)';const danger=getComputedStyle(sample).color;sample.remove();return JSON.stringify([white,danger,getComputedStyle(star).fill,getComputedStyle(star).stroke,getComputedStyle(filter).fill,star.getBoundingClientRect().width])})()",
+                  palette::set));
+      if (palette.get() == null) throw new AssertionError("Favorite star palette was not readable");
+      JSONArray colors = new JSONArray(palette.get());
+      if (!"rgb(255, 255, 255)".equals(colors.getString(0))
+          || !colors.getString(1).equals(colors.getString(2))
+          || !colors.getString(1).equals(colors.getString(3))
+          || !colors.getString(1).equals(colors.getString(4))
+          || colors.getDouble(5) != 30.0)
+        throw new AssertionError("Favorite star does not match the shared Add/Delete palette");
+
+      instrumentation.runOnMainSync(
+          () -> web.evaluateJavascript("document.getElementById('viewer-favorite').click()", null));
+      deadline = SystemClock.elapsedRealtime() + 5000;
+      while (FavoriteAccounts.contains(c, "fixture_one")
+          && SystemClock.elapsedRealtime() < deadline) Thread.sleep(50);
+      if (FavoriteAccounts.contains(c, "fixture_one"))
+        throw new AssertionError("HD Viewer favorite could not be removed");
+      java.util.concurrent.atomic.AtomicReference<String> unselected =
+          new java.util.concurrent.atomic.AtomicReference<>();
+      instrumentation.runOnMainSync(
+          () ->
+              web.evaluateJavascript(
+                  "(()=>{const star=document.querySelector('#viewer-favorite svg');return JSON.stringify([getComputedStyle(star).fill,getComputedStyle(star).stroke])})()",
+                  unselected::set));
+      JSONArray whiteOutline = new JSONArray(unselected.get());
+      if (!"none".equals(whiteOutline.getString(0))
+          || !"rgb(255, 255, 255)".equals(whiteOutline.getString(1)))
+        throw new AssertionError("Unselected favorite star is not a white outline");
       instrumentation.runOnMainSync(
           () -> web.evaluateJavascript("request('copy-missing-users')", null));
       java.util.concurrent.atomic.AtomicReference<String> actual =
@@ -62,6 +120,8 @@ public final class UiDeviceChecks {
           new JSONObject()
               .put("sdk", Build.VERSION.SDK_INT)
               .put("nativeBridgeClipboardVerified", true).put("manualCookiePasteVerified", true).put("bulkDisableVerified",true)
+              .put("favoriteNativeBridgeVerified", true).put("favoriteJsonExportVerified", true)
+              .put("favoriteStarPaletteVerified", true)
               .put("copiedUsernames", 3)
               .put("folderNamesExcluded", true)
               .put("duplicatesRemoved", true)
@@ -73,6 +133,8 @@ public final class UiDeviceChecks {
       status.putString("stream", "POLISH_UI_OK " + proof + "\n");
       instrumentation.sendStatus(0, status);
     } finally {
+      for (String user : FavoriteAccounts.list(c)) FavoriteAccounts.set(c, user, false);
+      for (String user : favoritesBefore) FavoriteAccounts.set(c, user, true);
       if (before.isEmpty()) store.clearDocument();
       else store.importDocument(before);
       if (activity != null) {
