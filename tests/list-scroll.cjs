@@ -209,6 +209,7 @@ const {chromium}=require('playwright');
   await page.clock.runFor(2999);
   check(await page.locator('#main-scroll').evaluate(node=>!node.classList.contains('idle')),'Controls stay visible before 3000ms');await page.clock.runFor(1);
   check(await page.locator('#main-scroll').evaluate(node=>node.classList.contains('idle')),'Unused controls fade after inactivity');
+  await page.clock.runFor(180); // Allow the configured opacity transition to complete.
   check(await page.locator('#scroll-end').evaluate(node=>getComputedStyle(node).opacity==='0'),'Unused arrows disappear');
   const dockedName=await renderedInk(page,await page.locator('.card-name').first().screenshot());
   check(visibleName>100&&dockedName>=visibleName*.8&&dockedName<=visibleName*1.2,'Docking the translucent ball preserves rendered account text: '+visibleName+'/'+dockedName);

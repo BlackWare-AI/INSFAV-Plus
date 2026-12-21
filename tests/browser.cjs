@@ -96,7 +96,7 @@ async function waitForValue(page,predicate){const deadline=Date.now()+10000;whil
   await page.locator('#dialog-body .about-detail').first().waitFor();check(await page.locator('#dialog-title').isHidden()&&await page.locator('#dialog-body img').count()===0,'About retains its information without displaying the launcher artwork');
   check(await page.locator('#dialog-body .about-detail').evaluateAll(nodes=>nodes.slice(-3).map(n=>n.firstChild.textContent).join('|'))==='Reset Count|Add List|Delete List','list actions follow Reset Count in the requested order');
   check(await page.locator('#import-btn').evaluate(el=>getComputedStyle(el).color)==='rgb(255, 255, 255)','Add List preserves the white plus');
-  check(await page.locator('#clear-btn').evaluate(el=>getComputedStyle(el).color)==='rgb(181, 116, 120)','Delete List retains its existing red tone');
+  check(await page.locator('#clear-btn').evaluate(el=>{const expected=document.createElement('span');expected.style.color='var(--danger)';document.body.append(expected);const color=getComputedStyle(expected).color;expected.remove();return getComputedStyle(el).color===color;}),'Delete List uses the shared danger palette');
   check(await page.locator('#dialog .about-action .nav-btn').evaluateAll(nodes=>nodes.every(el=>el.offsetHeight>=44&&getComputedStyle(el).borderTopWidth==='0px'&&getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)'&&el.querySelector('svg').getBoundingClientRect().width===22)),'moved icons keep borderless 22px artwork and 44px touch targets');
   const preservedCounters=await page.evaluate(()=>JSON.stringify(stats));
   await page.locator('#import-btn').click();await waitForValue(page,()=>commands.at(-1).command==='import');
