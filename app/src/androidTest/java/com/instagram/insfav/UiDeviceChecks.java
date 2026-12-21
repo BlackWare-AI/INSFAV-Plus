@@ -56,6 +56,10 @@ public final class UiDeviceChecks {
           && SystemClock.elapsedRealtime() < deadline) Thread.sleep(50);
       if (!FavoriteAccounts.contains(c, "fixture_one"))
         throw new AssertionError("HD Viewer favorite did not persist through the native bridge");
+      if (!awaitWebBoolean(
+          instrumentation, web,
+          "document.getElementById('viewer-favorite').getAttribute('aria-pressed')==='true', 5000))
+        throw new AssertionError("HD Viewer did not receive the native favorite state");
 
       JSONObject favoriteBackup =
           new JSONObject(FavoriteAccounts.withExportedFavorites(c, store.original()));
@@ -90,6 +94,10 @@ public final class UiDeviceChecks {
           && SystemClock.elapsedRealtime() < deadline) Thread.sleep(50);
       if (FavoriteAccounts.contains(c, "fixture_one"))
         throw new AssertionError("HD Viewer favorite could not be removed");
+      if (!awaitWebBoolean(
+          instrumentation, web,
+          "document.getElementById('viewer-favorite').getAttribute('aria-pressed')==='false', 5000))
+        throw new AssertionError("HD Viewer did not receive the unfavorite state");
       java.util.concurrent.atomic.AtomicReference<String> unselected =
           new java.util.concurrent.atomic.AtomicReference<>();
       java.util.concurrent.CountDownLatch unselectedReady = new java.util.concurrent.CountDownLatch(1);
@@ -148,6 +156,19 @@ public final class UiDeviceChecks {
         instrumentation.runOnMainSync(current::finish);
       }
     }
+  }
+
+  private static boolean awaitWebBoolean(
+      Instrumentation instrumentation, WebView web, String expression, long timeoutMs)
+      throws InterruptedException {
+    java.util.concurrent.atomic.AtomicBoolean value = new java.util.concurrent.atomic.AtomicBoolean();
+    long deadline = SystemClock.elapsedRealtime() + timeoutMs;
+    while (!value.get() && SystemClock.elapsedRealtime() < deadline) {
+      instrumentation.runOnMainSync(
+          () -> web.evaluateJavascript(expression, result -> value.set("true".equals(result))));
+      if (!value.get()) Thread.sleep(50);
+    }
+    return value.get();
   }
 
   private UiDeviceChecks() {}
