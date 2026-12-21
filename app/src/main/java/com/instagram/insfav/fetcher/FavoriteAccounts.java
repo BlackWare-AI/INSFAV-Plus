@@ -101,7 +101,8 @@ public final class FavoriteAccounts {
   /** Saves original response bytes captured while the caller confirmed this account was favorite. */
   public static synchronized void archive(Context context, String user, byte[] source) throws Exception {
     if (source == null) return;
-    HdThumbnailWriter.validate(source);
+    if (source.length > 8 * 1024 * 1024 || !ThumbnailCodec.completeContainer(source))
+      throw new IOException("HD_ARCHIVE_IMAGE_INVALID");
     Fetcher.Host host = Fetcher.host();
     Uri tree = Uri.parse(host.tree());
     String directoryId = host.directory();
@@ -130,13 +131,17 @@ public final class FavoriteAccounts {
     }
 
     String mime = "image/jpeg";
-    android.graphics.BitmapFactory.Options bounds = new android.graphics.BitmapFactory.Options();
-    bounds.inJustDecodeBounds = true;
-    android.graphics.BitmapFactory.decodeByteArray(source, 0, source.length, bounds);
-    if ("image/png".equals(bounds.outMimeType)) mime = "image/png";
-    else if ("image/webp".equals(bounds.outMimeType)) mime = "image/webp";
-    String extension = "image/png".equals(mime) ? ".png"
-        : "image/webp".equals(mime) ? ".webp" : ".jpg";
+    String extension = ".jpg";
+    if (source.length >= 8 && (source[0] & 255) == 137
+        && source[1] == 80 && source[2] == 78 && source[3] == 71) {
+      mime = "image/png";
+      extension = ".png";
+    } else if (source.length >= 12
+        && "RIFF".equals(new String(source, 0, 4, java.nio.charset.StandardCharsets.US_ASCII))
+        && "WEBP".equals(new String(source, 8, 4, java.nio.charset.StandardCharsets.US_ASCII))) {
+      mime = "image/webp";
+      extension = ".webp";
+    }
     byte[] digest = MessageDigest.getInstance("SHA-256").digest(source);
     StringBuilder hex = new StringBuilder();
     for (byte value : digest) {
