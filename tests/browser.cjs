@@ -60,6 +60,8 @@ async function waitForValue(page,predicate){const deadline=Date.now()+10000;whil
   check(await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).fill)==='rgb(255, 68, 68)'&&await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).stroke)==='rgb(255, 68, 68)','selected HD star uses the exact Delete List danger red');
   await page.locator('#viewer-favorite').click();await waitForValue(page,()=>document.getElementById('viewer-favorite').getAttribute('aria-pressed')==='false');
   check(await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).stroke)==='rgb(255, 255, 255)'&&await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).fill)==='none','removing favorite restores the shared white outline');
+  await page.locator('#viewer-favorite').click();await waitForValue(page,()=>document.getElementById('viewer-favorite').getAttribute('aria-pressed')==='true');
+  check(await page.evaluate(()=>snapshot.favoriteUsers.includes('test.user')),'favorite can be added again without duplicating its username');
   for(let i=0;i<100&&!await page.locator('#full-image').evaluate(el=>el.src.includes('/full/'));i++)await page.waitForTimeout(50);
   check(await page.evaluate(()=>commands.filter(c=>c.command==='view-remote').length===1),'viewer submits one interactive request to the shared native broker');
   const cdp=await page.context().newCDPSession(page);
@@ -101,6 +103,11 @@ async function waitForValue(page,predicate){const deadline=Date.now()+10000;whil
   check(await page.locator('.bottom-nav .nav-btn').count()===2,'bottom bar retains Information and the new Favorites filter');
   check(await page.locator('#favorites-filter svg').evaluate(el=>getComputedStyle(el).fill)==='rgb(255, 68, 68)','bottom Favorites star also uses the shared Delete List danger red');
   check(await page.locator('#favorites-filter').evaluate(el=>el.offsetWidth===document.getElementById('info-btn').offsetWidth),'Favorites and Information controls keep equal dimensions');
+  await page.locator('#favorites-filter').click();
+  check(await page.evaluate(()=>favoriteOnly),'Favorites filter toggles into the favorite-only view');
+  check(await page.locator('.account .card-user').evaluateAll(nodes=>nodes.length>0&&nodes.every(node=>node.textContent==='@test.user')),'Favorites view excludes every non-favorited account');
+  await page.locator('#favorites-filter').click();
+  check(await page.evaluate(()=>!favoriteOnly),'Favorites filter returns to the complete account list');
   await page.locator('#info-btn').click();
   await page.locator('#dialog-body .about-detail').first().waitFor();check(await page.locator('#dialog-title').isHidden()&&await page.locator('#dialog-body img').count()===0,'About retains its information without displaying the launcher artwork');
   check(await page.locator('#dialog-body .about-detail').evaluateAll(nodes=>nodes.slice(-3).map(n=>n.firstChild.textContent).join('|'))==='Reset Count|Add List|Delete List','list actions follow Reset Count in the requested order');
