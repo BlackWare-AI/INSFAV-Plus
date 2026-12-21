@@ -95,9 +95,9 @@ public class NotificationLifecycleTest {
 
     KeepAwakeController.setEnabled(c, true, false);
     Notification awake = DownloadNotification.create(c, "Downloading");
-    assertEquals(1, awake.actions.length);
-    assertEquals("Turn keep awake off", awake.actions[0].title.toString());
-    awake.actions[0].actionIntent.send();
+    assertEquals(3, awake.actions.length);
+    assertEquals("Turn keep awake off", awake.actions[2].title.toString());
+    awake.actions[2].actionIntent.send();
     org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
     assertFalse(KeepAwakeController.enabled(c));
   }
