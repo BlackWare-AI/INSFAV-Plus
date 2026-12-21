@@ -1,4 +1,5 @@
 name: INSFAV Plus publish
+# Re-trigger the reviewed Build 26 release after CI recovery; no workflow behavior changes.
 on:
   push:
     branches: [main]
