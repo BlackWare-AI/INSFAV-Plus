@@ -98,6 +98,27 @@ public class FavoriteAccountsTest {
     assertArrayEquals(source, Files.readAllBytes(files[0].toPath()));
   }
 
+  @Test
+  public void favoriteUsernamesRoundTripThroughStandardJsonAndSupportFavoriteOnlyBackup() throws Exception {
+    FavoriteAccounts.set(context, "Second.User", true);
+    FavoriteAccounts.set(context, "example", true);
+    String exported = FavoriteAccounts.withExportedFavorites(
+        context, "[{\\"favorite\\":\\"example\\",\\"id\\":7}]");
+    org.json.JSONObject root = new org.json.JSONObject(exported);
+    assertEquals(2, root.getJSONArray("insfav_plus_favorites").length());
+    assertEquals(7, root.getJSONArray("favorite_page_pref").getJSONObject(0).getInt("id"));
+
+    FavoriteAccounts.set(context, "example", false);
+    FavoriteAccounts.set(context, "third", true);
+    FavoriteAccounts.importFavorites(context, exported);
+    assertEquals(java.util.Arrays.asList("example", "second.user"), FavoriteAccounts.list(context));
+
+    String favoriteOnly = FavoriteAccounts.withExportedFavorites(context, "");
+    org.json.JSONObject onlyRoot = new org.json.JSONObject(favoriteOnly);
+    assertTrue(onlyRoot.has("favorite_page_pref"));
+    assertEquals(2, onlyRoot.getJSONArray("insfav_plus_favorites").length());
+  }
+
   private static String digest(byte[] source) throws Exception {
     byte[] hash = java.security.MessageDigest.getInstance("SHA-256").digest(source);
     StringBuilder value = new StringBuilder();
