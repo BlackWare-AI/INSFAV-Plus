@@ -16,12 +16,13 @@ const {chromium}=require('playwright');
   const page=await browser.newPage({viewport:{width:393,height:850},hasTouch:true,reducedMotion:'reduce',locale:'en-GB'});
   page.on('pageerror',error=>errors.push(error.message));
   await page.addInitScript(()=>{
-   window.commands=[];const items=Array.from({length:15000},(_,i)=>({pageId:'user_'+i+'_long_username_abcdef',name:'Display name '+i}));
+   window.commands=[];window.favorites=[];const items=Array.from({length:15000},(_,i)=>({pageId:'user_'+i+'_long_username_abcdef',name:'Display name '+i}));
    window.fixture=JSON.stringify([{name:'First',items:items.slice(0,7500)},{name:'Second',items:items.slice(7500)}]);
    window.Android={request(raw){const c=JSON.parse(raw);commands.push(c);
     if(c.command==='bootstrap')nativeEvent('bootstrap',{raw:fixture,columns:Number(localStorage.getItem('fixture-columns'))||0,language:localStorage.getItem('fixture-language')||'en',profiles:Object.fromEntries(items.map(item=>[item.pageId,{file:true,version:1}]))});
     if(c.command==='view-mode'){localStorage.setItem('fixture-columns',c.columns);nativeEvent('view-mode',{columns:c.columns});}
     if(c.command==='language'){localStorage.setItem('fixture-language',c.choice);nativeEvent('language',{choice:c.choice});}
+    if(c.command==='favorite-add-matrix'){if(!favorites.includes(c.user))favorites.push(c.user);nativeEvent('favorites',{users:[...favorites],user:c.user,favorite:true});}
     if(c.command==='fetcher-results')nativeEvent('fetcher-results',{status:c.status,users:items.filter((_,i)=>i%2===0).map(item=>item.pageId)});
    }};
   });
@@ -54,6 +55,18 @@ const {chromium}=require('playwright');
     check(geometry.labels&&!geometry.extraName&&geometry.radius==='18px'&&geometry.fit,'Only ellipsized usernames below images, existing rounding, no overflow');
     check(geometry.metrics.active<=6&&geometry.metrics.retained<=64&&geometry.metrics.rows<32,'Matrix DOM and images remain bounded');
     if(process.env.MATRIX_SCREENSHOTS){fs.mkdirSync(process.env.MATRIX_SCREENSHOTS,{recursive:true});await page.waitForTimeout(2250);await page.screenshot({path:path.join(process.env.MATRIX_SCREENSHOTS,columns+'-'+viewport.width+'.png')});}
+   }
+   if(columns===2){
+    await page.setViewportSize({width:393,height:850});await page.evaluate(()=>scrollTo(0,0));await settle(page);
+    const avatar=page.locator('.matrix-account .avatar').first(),user=await avatar.getAttribute('aria-label');
+    const before=await page.evaluate(()=>commands.filter(c=>c.command==='open').length);
+    await avatar.dispatchEvent('pointerdown',{pointerType:'touch',pointerId:7,clientX:120,clientY:220});
+    await page.waitForTimeout(3100);
+    check(await page.evaluate(()=>commands.at(-1).command==='favorite-add-matrix'),'Three-second matrix avatar hold requests favorite and HD archive');
+    check(await avatar.evaluate(el=>el.classList.contains('favorite-confirm')),'Long-press favorite shows the red avatar confirmation animation');
+    await avatar.dispatchEvent('pointerup',{pointerType:'touch',pointerId:7,clientX:120,clientY:220});
+    await avatar.dispatchEvent('click');
+    check(await page.evaluate(n=>commands.filter(c=>c.command==='open').length===n,before),'Long-press does not also trigger the normal avatar action');
    }
    await page.setViewportSize({width:320,height:640});
    await page.evaluate(()=>{document.documentElement.style.fontSize='32px';dispatchEvent(new Event('resize'));});await settle(page);
