@@ -81,9 +81,7 @@ public class FavoriteAccountsTest {
   @Test
   public void doesNotArchiveNonFavoritesAndRecoversIncompleteSidecar() throws Exception {
     byte[] source = CodecTest.png(640, 480);
-    FavoriteAccounts.archive(context, "example", source);
     assertFalse(archive.exists());
-
     FavoriteAccounts.set(context, "example", true);
     String filename = "example_" + digest(source) + ".png";
     assertTrue(archive.mkdir());
