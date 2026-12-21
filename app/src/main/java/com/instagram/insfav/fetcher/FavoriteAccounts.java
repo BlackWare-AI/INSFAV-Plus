@@ -114,7 +114,7 @@ public final class FavoriteAccounts {
     try (Cursor cursor = resolver.query(children,
         new String[] {DocumentsContract.Document.COLUMN_DOCUMENT_ID,
           DocumentsContract.Document.COLUMN_DISPLAY_NAME,
-          DocumentsContract.Document.COLUMN_MIME_TYPE}, null, null, null)) {
+          DocumentsContract.Document.COLUMN_MIME_TYPE}, null, null)) {
       if (cursor == null) throw new IOException("HD_ARCHIVE_LIST_FAILED");
       while (cursor.moveToNext()) {
         if ("HDarchive".equals(cursor.getString(1))
@@ -182,7 +182,7 @@ public final class FavoriteAccounts {
     Uri committed = DocumentsContract.renameDocument(resolver, pending, filename);
     if (committed == null) throw new IOException("HD_ARCHIVE_RENAME_FAILED");
     try (Cursor cursor = resolver.query(committed,
-        new String[] {DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null)) {
+        new String[] {DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null)) {
       if (cursor == null || !cursor.moveToFirst() || !filename.equals(cursor.getString(0)))
         throw new IOException("HD_ARCHIVE_FILENAME_VERIFY_FAILED");
     }
@@ -196,7 +196,7 @@ public final class FavoriteAccounts {
         tree, DocumentsContract.getDocumentId(parent));
     try (Cursor cursor = resolver.query(children,
         new String[] {DocumentsContract.Document.COLUMN_DOCUMENT_ID,
-          DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null)) {
+          DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null)) {
       if (cursor == null) throw new IOException("HD_ARCHIVE_LIST_FAILED");
       while (cursor.moveToNext()) {
         if (name.equals(cursor.getString(1))) {
