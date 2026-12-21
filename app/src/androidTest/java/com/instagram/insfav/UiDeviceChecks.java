@@ -85,7 +85,7 @@ public final class UiDeviceChecks {
           || !colors.getString(1).equals(colors.getString(3))
           || !colors.getString(1).equals(colors.getString(4))
           || colors.getDouble(5) != 30.0)
-        throw new AssertionError("Favorite star does not match the shared Add/Delete palette");
+        throw new AssertionError("Favorite star does not match the shared Add/Delete palette: " + colors);
 
       instrumentation.runOnMainSync(
           () -> web.evaluateJavascript("document.getElementById('viewer-favorite').click()", null));
