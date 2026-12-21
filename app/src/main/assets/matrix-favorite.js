@@ -20,6 +20,7 @@
   };
   button.oncontextmenu=event=>event.preventDefault();button.classList.toggle('is-favorite',favoriteUsers.has(user));
  };
+ for(const button of document.querySelectorAll('.matrix-row .avatar'))bindMatrixFavorite(button,button.dataset.user);
  const attach=attachAvatar,showPlaceholder=placeholder,prioritize=prioritizeAvatars;
  attachAvatar=(button,entry)=>{button.classList.remove('is-scroll-pending');return attach(button,entry);};
  placeholder=button=>{button.classList.remove('is-scroll-pending');return showPlaceholder(button);};
