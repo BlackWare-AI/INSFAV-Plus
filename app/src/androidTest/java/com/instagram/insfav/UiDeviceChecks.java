@@ -69,7 +69,7 @@ public final class UiDeviceChecks {
       instrumentation.runOnMainSync(
           () ->
               web.evaluateJavascript(
-                  "(()=>{const star=document.querySelector('#viewer-favorite svg'),filter=document.querySelector('#favorites-filter svg'),clear=document.getElementById('clear-btn'),sample=document.createElement('span');document.body.append(sample);sample.style.color='var(--text)';const white=getComputedStyle(sample).color;sample.style.color='var(--danger)';const danger=getComputedStyle(sample).color;sample.remove();return JSON.stringify([white,danger,getComputedStyle(star).fill,getComputedStyle(star).stroke,getComputedStyle(filter).fill,star.getBoundingClientRect().width])})()",
+                  "(()=>{const star=document.querySelector('#viewer-favorite svg'),filter=document.querySelector('#favorites-filter svg'),clear=document.getElementById('clear-btn'),sample=document.createElement('span');document.body.append(sample);sample.style.color='var(--text)';const white=getComputedStyle(sample).color;sample.style.color='var(--danger)';const danger=getComputedStyle(sample).color;sample.remove();return [white,danger,getComputedStyle(star).fill,getComputedStyle(star).stroke,getComputedStyle(filter).fill,star.getBoundingClientRect().width]})()",
                   palette::set));
       if (palette.get() == null) throw new AssertionError("Favorite star palette was not readable");
       JSONArray colors = new JSONArray(palette.get());
@@ -92,7 +92,7 @@ public final class UiDeviceChecks {
       instrumentation.runOnMainSync(
           () ->
               web.evaluateJavascript(
-                  "(()=>{const star=document.querySelector('#viewer-favorite svg');return JSON.stringify([getComputedStyle(star).fill,getComputedStyle(star).stroke])})()",
+                  "(()=>{const star=document.querySelector('#viewer-favorite svg');return [getComputedStyle(star).fill,getComputedStyle(star).stroke]})()",
                   unselected::set));
       JSONArray whiteOutline = new JSONArray(unselected.get());
       if (!"none".equals(whiteOutline.getString(0))
