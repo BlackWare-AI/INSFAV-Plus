@@ -187,7 +187,7 @@ function showChoice(opener,title,entries,value,apply){
 }
 $('dialog').addEventListener('click',event=>{if(event.target===$('dialog')&&choiceOpener)closeDialog();});
 function confirmAction(title,text,action){showDialog(title,text,[{label:'Confirm',danger:true,run:action},{label:'Cancel'}]);}
-const features=['Instagram account collections','JSON import and export','Collection management','Account search','Local profile thumbnails','Optional session-based thumbnail retrieval','External thumbnail folder integration','Fullscreen image viewer','Efficient large-list rendering','Persistent settings','AMOLED interface'];
+const features=['Instagram account collections','JSON import and export','Collection management','Account search','Favorite account list','Three-second matrix avatar hold to favorite','Original HD profile image archive in .thumbnails/HDarchive','Favorite usernames included in JSON backup','Local profile thumbnails','Optional session-based thumbnail retrieval','External thumbnail folder integration','Fullscreen image viewer','Efficient large-list rendering','Persistent settings','AMOLED interface'];
 function showInfo(){
  const container=document.createElement('div');
  for(const [label,value]of [['Developer','BlackWare'],['Version',appInfo.version||'Unavailable'],['Build',appInfo.build??'Unavailable'],['Total Accounts',doc?.total||0],['Usage Count',stats.usage],['Load Count',stats.load],['Reset Count',stats.clear]]){
