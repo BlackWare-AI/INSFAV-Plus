@@ -151,7 +151,7 @@ final class DownloadNotification {
     boolean keepForRecovery =
         keepAwake
             && WorkScheduler.enabled(prefs)
-            && (rate || phase.startsWith("Paused") || phase.startsWith("Interrupted"));
+            && (phase.equals("Rate Limited") || phase.startsWith("Paused") || phase.startsWith("Interrupted"));
 
     PendingIntent open =
         PendingIntent.getActivity(
