@@ -15,11 +15,17 @@ final class SessionState {
   static void requireManualStart(Context c) {
     initialized = false;
     SharedPreferences p = prefs(c);
-    boolean wasArmed = p.getBoolean("armed", false);
-    SharedPreferences.Editor edit = p.edit().putBoolean("armed", false).putBoolean("userPaused", true);
-    if (wasArmed) edit.putString("state", "Paused");
-    if (!edit.commit()) throw new IllegalStateException("Manual start state could not be saved");
-    WorkScheduler.cancel(c);
+    boolean resumeAuthorized =
+        p.getBoolean("armed", false)
+            && !p.getBoolean("userPaused", true)
+            && !p.getBoolean("bulkDisabled", false)
+            && (p.getBoolean("background", false) || p.getBoolean("keepAwake", false));
+    if (!resumeAuthorized) {
+      SharedPreferences.Editor edit = p.edit().putBoolean("armed", false).putBoolean("userPaused", true);
+      if (p.getBoolean("armed", false)) edit.putString("state", "Paused");
+      if (!edit.commit()) throw new IllegalStateException("Manual start state could not be saved");
+      WorkScheduler.cancel(c);
+    }
     initialized = true;
   }
 
