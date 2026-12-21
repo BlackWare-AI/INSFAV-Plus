@@ -298,7 +298,7 @@ final class DownloadNotification {
       boolean keepRecoverable =
           keepAwake
               && WorkScheduler.enabled(SessionState.prefs(c))
-              && (rate || phase.startsWith("Paused") || phase.startsWith("Interrupted"));
+              && (phase.equals("Rate Limited") || phase.startsWith("Paused") || phase.startsWith("Interrupted"));
       if (!keepCompleted && !keepRecoverable) {
         KeepAwakeController.setEnabled(c, false, false);
         clear(c);
