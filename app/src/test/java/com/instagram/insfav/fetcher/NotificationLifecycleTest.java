@@ -19,6 +19,9 @@ public class NotificationLifecycleTest {
     c = RuntimeEnvironment.getApplication();
     c.deleteDatabase("fetcher-queue.db");
     SessionState.prefs(c).edit().clear().commit();
+    QueueControl.resetAccountActivity();
+    QueueControl.lock.set(false);
+    KeepAwakeController.restore(c);
   }
 
   @Test
@@ -78,4 +81,67 @@ public class NotificationLifecycleTest {
     assertEquals(6000, n.getTimeoutAfter());
     assertEquals(2, n.extras.getInt(Notification.EXTRA_PROGRESS));
   }
+  @Test
+  public void notificationShowsActiveThenCompletedAccountAndKeepAwakeActionWorks() throws Exception {
+    QueueControl.clearActiveUsernames();
+    QueueControl.accountStarted("active_account");
+    Notification active = DownloadNotification.create(c, "Downloading");
+    String activeText = active.extras.getCharSequence(Notification.EXTRA_TEXT).toString();
+    assertTrue(activeText.contains("@active_account"));
+    assertTrue(activeText.contains("Downloading"));
+
+    QueueControl.accountFinished("active_account", "Downloaded");
+    Notification completed = DownloadNotification.create(c, "Downloading");
+    String completedText = completed.extras.getCharSequence(Notification.EXTRA_TEXT).toString();
+    assertTrue(completedText.contains("✓ @active_account"));
+    assertTrue(completedText.contains("Downloaded"));
+
+    KeepAwakeController.setEnabled(c, true, false);
+    java.lang.reflect.Field wakeLockField = KeepAwakeController.class.getDeclaredField("wakeLock");
+    wakeLockField.setAccessible(true);
+    android.os.PowerManager.WakeLock wakeLock =
+        (android.os.PowerManager.WakeLock) wakeLockField.get(null);
+    assertNotNull(wakeLock);
+    assertTrue(wakeLock.isHeld());
+    Notification awake = DownloadNotification.create(c, "Downloading");
+    assertEquals(3, awake.actions.length);
+    assertEquals("Turn keep awake off", awake.actions[2].title.toString());
+    awake.actions[2].actionIntent.send();
+    org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+    assertFalse(KeepAwakeController.enabled(c));
+    assertFalse(wakeLock.isHeld());
+  }
+
+  @Test
+  public void keepAwakePersistsAcrossRecoverableScheduleAndRateLimitPauses() {
+    SessionState.prefs(c).edit()
+        .putBoolean("keepAwake", true)
+        .putBoolean("background", false)
+        .putBoolean("armed", true)
+        .putBoolean("userPaused", false)
+        .putString("blocked", "")
+        .commit();
+    KeepAwakeController.restore(c);
+
+    DownloadNotification.publish(c, 1, "Paused — Outside Schedule");
+    assertTrue(KeepAwakeController.enabled(c));
+    Notification schedule = DownloadNotification.create(c, "Paused — Outside Schedule");
+    assertTrue((schedule.flags & Notification.FLAG_ONGOING_EVENT) != 0);
+    assertEquals(0, schedule.flags & Notification.FLAG_AUTO_CANCEL);
+
+    SessionState.prefs(c).edit()
+        .putString("blocked", "RATE_LIMITED")
+        .putInt("blockedHttp", 429)
+        .putLong("retryAt", System.currentTimeMillis() + 60000)
+        .commit();
+    DownloadNotification.publish(c, 1, "Rate Limited");
+    assertTrue(KeepAwakeController.enabled(c));
+    Notification rate = DownloadNotification.create(c, "Rate Limited");
+    assertTrue((rate.flags & Notification.FLAG_ONGOING_EVENT) != 0);
+    assertTrue(rate.extras.getCharSequence(Notification.EXTRA_BIG_TEXT).toString()
+        .contains("Automatic resume"));
+
+    KeepAwakeController.setEnabled(c, false, false);
+  }
+
 }

@@ -403,6 +403,10 @@ final class FetchBroker {
         request.deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(110);
         active.add(request);
         QueueControl.activeAccounts = active.size();
+        if (!request.full) {
+          QueueControl.accountStarted(request.user);
+          DownloadNotification.publish(context, prefs.getInt("notificationId", 1), "Downloading");
+        }
         QueueControl.peakAccounts = Math.max(QueueControl.peakAccounts, active.size());
         workers.execute(() -> execute(request));
       } catch (InterruptedException ignored) {

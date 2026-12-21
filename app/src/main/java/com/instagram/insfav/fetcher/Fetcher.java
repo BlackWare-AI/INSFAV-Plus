@@ -112,10 +112,15 @@ public final class Fetcher {
     context = c.getApplicationContext();
     host = h;
     HdThumbnailJobs.recover(context,h);
-    // A new process must not replay an old foreground/background start request.
+    // Restore only work the user explicitly left running; Pause and Stop remain authoritative.
     SessionState.requireManualStart(context);
+    KeepAwakeController.restore(context);
     lastSynced = null;
     if (!running()) DownloadNotification.clear(context);
+    if (SessionState.userStarted(context) && WorkScheduler.enabled(SessionState.prefs(context))) {
+      WorkScheduler.recovery(context);
+      WorkScheduler.plan(context, false);
+    }
     try {
       watchSource();
     } catch (RuntimeException unavailable) {
@@ -411,7 +416,8 @@ public final class Fetcher {
 
   public static void foregroundStopped() {
     closeViewer();
-    if (!SessionState.prefs(context).getBoolean("background", false) && running())
+    if (!SessionState.prefs(context).getBoolean("background", false)
+        && !KeepAwakeController.enabled(context) && running())
       QueueControl.pause(context, false);
   }
 

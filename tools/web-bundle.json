@@ -1,9 +1,9 @@
 {
   "i18n-catalog.js": {
-    "sourceBytes": 21449,
-    "bundleBytes": 21326,
-    "sourceSha256": "31531d3ba64d038d4d92941f05b52eccbdfdff2818d1454e4442f698dc75f5f3",
-    "bundleSha256": "b41a1e25033da140bd9f348dc2cf8af01f93db1a4db50a6f74383e771e5bf482"
+    "sourceBytes": 21613,
+    "bundleBytes": 21490,
+    "sourceSha256": "5eb1d01a6948a4583493e71c64770677c7cb82c5ad85921d4e03b06450fb957c",
+    "bundleSha256": "15fae855bf33790c5af7be0b1d2b25ea501dcf294a9cbce6ba10641bcc3b8735"
   },
   "i18n.js": {
     "sourceBytes": 1187,

@@ -27,29 +27,24 @@ public class ManualStartTest {
   }
 
   @Test
-  public void newSessionDisarmsSavedWorkAndPreservesQueue() {
+  public void processRecreationResumesExplicitlyAuthorizedWorkAndPreservesQueue() {
     SessionState.prefs(c).edit().putBoolean("armed", true).putBoolean("userPaused", false)
         .putBoolean("background", true).commit();
     try (QueueStore q = new QueueStore(c)) {
       q.sync(java.util.Arrays.asList("finished", "pending"));
       q.mark("finished", "SUCCESS", "VALID_WEBP");
     }
-    Fetcher.initialize(c, new Fetcher.Host() {
-      public java.util.Collection<String> users() { return java.util.Collections.emptyList(); }
-      public String tree() { return ""; }
-      public String directory() { return ""; }
-      public long revision() { return 0; }
-      public boolean hasImage(String user) { return false; }
-      public void imageWritten(String user, android.net.Uri uri, String tree) {}
-    });
-    assertFalse(SessionState.userStarted(c));
-    assertFalse(WorkScheduler.enabled(SessionState.prefs(c)));
+    SessionState.requireManualStart(c);
+    assertTrue(SessionState.userStarted(c));
+    assertTrue(WorkScheduler.enabled(SessionState.prefs(c)));
     try (QueueStore q = new QueueStore(c)) {
       assertEquals(java.util.Arrays.asList("pending"), q.pending());
       assertEquals(Integer.valueOf(1), q.counts().get("SUCCESS"));
     }
-    SessionState.prefs(c).edit().putBoolean("armed", true).putBoolean("userPaused", false).commit();
-    assertTrue(SessionState.userStarted(c));
+    QueueControl.pause(c, false);
+    SessionState.requireManualStart(c);
+    assertFalse(SessionState.userStarted(c));
+    assertFalse(WorkScheduler.enabled(SessionState.prefs(c)));
   }
 
   @Test

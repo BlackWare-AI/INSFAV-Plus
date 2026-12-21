@@ -50,6 +50,8 @@ public final class FetchService extends Service {
     }
     owns = true;
     running = true;
+    SessionState.prefs(this).edit().putInt("notificationId", 1).commit();
+    KeepAwakeController.restore(this);
     try {
       getSystemService(NotificationManager.class).cancel(3);
       Notification notification = DownloadNotification.preparing(this);

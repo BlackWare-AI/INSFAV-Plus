@@ -294,6 +294,10 @@
     <item>Matrix · 4 columns</item>
     <item>Matrix · 5 columns</item>
     <item>Folder view</item>
+    <item>Waiting for next account</item>
+    <item>Keep awake</item>
+    <item>Keep awake: ON</item>
+    <item>Turn keep awake off</item>
   </string-array>
   <string-array name="ui_values">
     <item>@string/ui_74a883a037bc</item>
@@ -590,5 +594,9 @@
     <item>@string/ui_102849e5319d</item>
     <item>@string/ui_0f598e5c8e2a</item>
     <item>@string/ui_00fcbbe32533</item>
+    <item>@string/ui_ab4f06a5a47c</item>
+    <item>@string/ui_d9a58af0db31</item>
+    <item>@string/ui_a2ba63277adf</item>
+    <item>@string/ui_d3c7c48a9da0</item>
   </string-array>
 </resources>
