@@ -206,11 +206,13 @@ const {chromium}=require('playwright');
   check(await page.getByRole('scrollbar',{name:'List position',exact:true}).count()===1,'Scrollbar announces English after language change');
   await pointer('pointerdown');await pointer('pointerup');
   const visibleName=await renderedInk(page,await page.locator('.card-name').first().screenshot());
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.clock.runFor(2999);
   check(await page.locator('#main-scroll').evaluate(node=>!node.classList.contains('idle')),'Controls stay visible before 3000ms');await page.clock.runFor(1);
   check(await page.locator('#main-scroll').evaluate(node=>node.classList.contains('idle')),'Unused controls fade after inactivity');
-  await page.clock.runFor(180); // Allow the configured opacity transition to complete.
-  check(await page.locator('#scroll-end').evaluate(node=>getComputedStyle(node).opacity==='0'),'Unused arrows disappear');
+  await page.clock.runFor(180);
+  const arrowState=await page.locator('#scroll-end').evaluate(node=>({opacity:getComputedStyle(node).opacity,transition:getComputedStyle(node).transitionDuration,idle:document.getElementById('main-scroll').classList.contains('idle'),media:matchMedia('(prefers-reduced-motion: reduce)').matches}));
+  check(arrowState.opacity==='0','Unused arrows disappear: '+JSON.stringify(arrowState));
   const dockedName=await renderedInk(page,await page.locator('.card-name').first().screenshot());
   check(visibleName>100&&dockedName>=visibleName*.8&&dockedName<=visibleName*1.2,'Docking the translucent ball preserves rendered account text: '+visibleName+'/'+dockedName);
   check(await page.locator('#scroll-thumb > span').evaluate(node=>getComputedStyle(node).backdropFilter==='none'),'Offscreen docking disables blur to avoid Chromium text damage');
