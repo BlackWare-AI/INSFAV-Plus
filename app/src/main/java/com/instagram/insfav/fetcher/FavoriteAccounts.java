@@ -6,13 +6,17 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.provider.DocumentsContract;
 import android.database.Cursor;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -136,30 +140,83 @@ public final class FavoriteAccounts {
         : "image/webp".equals(mime) ? ".webp" : ".jpg";
     byte[] digest = MessageDigest.getInstance("SHA-256").digest(source);
     StringBuilder hex = new StringBuilder();
-    for (int i = 0; i < 8; i++) hex.append(String.format(Locale.ROOT, "%02x", digest[i]));
+    for (byte value : digest) {
+      hex.append(String.format(Locale.ROOT, "%02x", value & 0xff));
+    }
     String filename = Identity.outputFilename(user).replaceFirst("\\.webp$", "")
         + "_" + hex + extension;
 
-    Uri archiveChildren = DocumentsContract.buildChildDocumentsUriUsingTree(
-        tree, DocumentsContract.getDocumentId(archive));
-    try (Cursor cursor = resolver.query(archiveChildren,
-        new String[] {DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null)) {
-      if (cursor == null) throw new IOException("HD_ARCHIVE_LIST_FAILED");
-      while (cursor.moveToNext()) if (filename.equals(cursor.getString(0))) return;
+    Uri existing = findChild(resolver, tree, archive, filename);
+    if (existing != null) {
+      if (Arrays.equals(source, readOriginal(resolver, existing)))
+        return;
+      throw new IOException("HD_ARCHIVE_NAME_COLLISION");
     }
-    Uri file = DocumentsContract.createDocument(resolver, archive, mime, filename);
-    if (file == null) throw new IOException("HD_ARCHIVE_FILE_CREATE_FAILED");
-    boolean written = false;
-    try (OutputStream output = resolver.openOutputStream(file, "w")) {
+
+    // Write to a deterministic sidecar first. A retry can discard an incomplete sidecar
+    // or finish a complete one after process death; the final archive name is never partial.
+    String pendingName = filename + ".part";
+    Uri pending = findChild(resolver, tree, archive, pendingName);
+    if (pending != null && !Arrays.equals(source, readOriginal(resolver, pending))) {
+      if (!DocumentsContract.deleteDocument(resolver, pending))
+        throw new IOException("HD_ARCHIVE_PARTIAL_CLEANUP_FAILED");
+      pending = null;
+    }
+    if (pending == null) {
+      pending = DocumentsContract.createDocument(
+          resolver, archive, "application/octet-stream", pendingName);
+      if (pending == null) throw new IOException("HD_ARCHIVE_FILE_CREATE_FAILED");
+    }
+    try (OutputStream output = resolver.openOutputStream(pending, "wt")) {
       if (output == null) throw new IOException("HD_ARCHIVE_WRITE_FAILED");
       output.write(source);
       output.flush();
-      written = true;
-    } finally {
-      if (!written) try { DocumentsContract.deleteDocument(resolver, file); }
-      catch (Exception ignored) { }
     }
+    if (!Arrays.equals(source, readOriginal(resolver, pending)))
+      throw new IOException("HD_ARCHIVE_VERIFY_FAILED");
+
+    Uri committed = DocumentsContract.renameDocument(resolver, pending, filename);
+    if (committed == null) throw new IOException("HD_ARCHIVE_RENAME_FAILED");
+    try (Cursor cursor = resolver.query(committed,
+        new String[] {DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null)) {
+      if (cursor == null || !cursor.moveToFirst() || !filename.equals(cursor.getString(0)))
+        throw new IOException("HD_ARCHIVE_FILENAME_VERIFY_FAILED");
+    }
+    if (!Arrays.equals(source, readOriginal(resolver, committed)))
+      throw new IOException("HD_ARCHIVE_FINAL_VERIFY_FAILED");
   }
+
+  private static Uri findChild(ContentResolver resolver, Uri tree, Uri parent, String name)
+      throws IOException {
+    Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(
+        tree, DocumentsContract.getDocumentId(parent));
+    try (Cursor cursor = resolver.query(children,
+        new String[] {DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+          DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null)) {
+      if (cursor == null) throw new IOException("HD_ARCHIVE_LIST_FAILED");
+      while (cursor.moveToNext()) {
+        if (name.equals(cursor.getString(1))) {
+          return DocumentsContract.buildDocumentUriUsingTree(tree, cursor.getString(0));
+        }
+      }
+    }
+    return null;
+  }
+
+  private static byte[] readOriginal(ContentResolver resolver, Uri file) throws IOException {
+    try (InputStream input = resolver.openInputStream(file);
+         ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+      if (input == null) throw new IOException("HD_ARCHIVE_READ_FAILED");
+      byte[] buffer = new byte[8192];
+      int count;
+      while ((count = input.read(buffer)) != -1) {
+        if (output.size() + count > 8 * 1024 * 1024)
+          throw new IOException("HD_ARCHIVE_SIZE_REJECTED");
+        output.write(buffer, 0, count);
+      }
+      return output.toByteArray();
+    }
+
 
   private FavoriteAccounts() {}
 }
