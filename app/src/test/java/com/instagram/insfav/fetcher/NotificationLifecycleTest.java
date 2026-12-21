@@ -21,7 +21,7 @@ public class NotificationLifecycleTest {
     SessionState.prefs(c).edit().clear().commit();
     QueueControl.resetAccountActivity();
     QueueControl.lock.set(false);
-    KeepAwakeController.setEnabled(c, false, false);
+    KeepAwakeController.restore(c);
   }
 
   @Test
