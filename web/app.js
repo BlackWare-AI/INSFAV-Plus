@@ -1,5 +1,5 @@
 'use strict';
-// Favorite account interactions, HD archive controls, and persistent avatar confirmation. // regenerate bundle
+// Favorite account interactions, HD archive controls, and persistent avatar confirmation. // regenerate bundle including native translation resources
 const C=InsfavCore,$=id=>document.getElementById(id),native=!!window.Android,I=window.InsfavI18n,t=(text,args)=>I.text(text,args),uiText=(node,text)=>I.bind(node,text);
 let bootstrapReady=false,bootstrapTimer;
 let choiceOpener=null;
