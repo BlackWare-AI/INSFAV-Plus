@@ -24,10 +24,10 @@
     "bundleSha256": "a2bbab2cb6f87e988316601972aee3aa1a653a18ab0539b8eba37e5dda1c498e"
   },
   "app.js": {
-    "sourceBytes": 72733,
-    "bundleBytes": 63168,
-    "sourceSha256": "4bcb931b7d28882d62da158ef058fa49e99899a43799c3227c711fea2c350abb",
-    "bundleSha256": "893c3d6e4d84aeb000e17a141efec7b1eb300504b5397f4aef08c0240c5c3f76",
+    "sourceBytes": 73072,
+    "bundleBytes": 63424,
+    "sourceSha256": "f240a9291fbd3173ce308c629959f7843c7815726e6d17959e0cb807370789f5",
+    "bundleSha256": "33a2f0a513f37e62680fa4a128ec0fe133d12c70c75ccf715f2c786e8fa4f799",
     "includedSources": {
       "avatar-loader.js": {
         "sourceSha256": "928c411dd979e7744dd619f3893dd62993ee381afd3d89daef3fd54720569123"
