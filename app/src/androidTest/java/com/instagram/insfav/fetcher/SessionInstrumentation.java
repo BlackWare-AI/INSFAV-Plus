@@ -90,9 +90,9 @@ final class SessionInstrumentation {
                                 });
                             } else {
                                 String cookies=m.getCookie(InstagramSession.ORIGIN);
-                                if(cookies==null||!cookies.contains("sessionid="+value))failure.set(new AssertionError("Browser cookie did not survive"));
+                                if(cookies==null||!cookies.contains("sessionid="+value))failure.set(new AssertionError("Browser cookie did not survive; package="+c.getPackageName()+" cookiePresent="+(cookies!=null)+" cookieNames="+(cookies==null?"[]":java.util.Arrays.toString(java.util.Arrays.stream(cookies.split(";")).map(part -> part.trim().split("=")[0]).toArray()))));
                                 web.evaluateJavascript("localStorage.getItem('session-fixture')", stored -> {
-                                    if(!"\"offline\"".equals(stored))failure.set(new AssertionError("Site storage did not survive"));
+                                    if(!"\"offline\"".equals(stored))failure.set(new AssertionError("Site storage did not survive; package="+c.getPackageName()+" stored="+stored));
                                     web.destroy();done.countDown();
                                 });
                             }
@@ -140,6 +140,6 @@ final class SessionInstrumentation {
                 android.os.Process.killProcess(android.os.Process.myPid()); return;
             }
             result.putString("stream","OFFLINE_SESSION_"+(seed?"SEEDED":"PRESERVED")+"\n");host.finish(Activity.RESULT_OK,result);
-        } catch(Throwable error) { StackTraceElement frame=error.getStackTrace().length==0?null:error.getStackTrace()[0]; result.putString("stream","OFFLINE_SESSION_FAILED: "+error.getClass().getSimpleName()+(frame==null?"":" @ "+frame.getClassName()+":"+frame.getLineNumber())+"\n"); host.finish(Activity.RESULT_CANCELED,result); }
+        } catch(Throwable error) { StackTraceElement frame=error.getStackTrace().length==0?null:error.getStackTrace()[0]; Throwable cause=error.getCause(); result.putString("stream","OFFLINE_SESSION_FAILED: "+error.getClass().getSimpleName()+(frame==null?"":" @ "+frame.getClassName()+":"+frame.getLineNumber())+" message="+String.valueOf(error.getMessage())+(cause==null?"":" cause="+cause.getClass().getSimpleName()+":"+String.valueOf(cause.getMessage()))+"\n"); host.finish(Activity.RESULT_CANCELED,result); }
     }
 }
