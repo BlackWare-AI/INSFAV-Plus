@@ -2,16 +2,16 @@ package com.instagram.insfav.fetcher;
 
 import android.app.*;
 import android.content.*;
+import android.graphics.drawable.Drawable;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ImageSpan;
 import com.instagram.insfav.MainActivity;
 import com.instagram.insfav.R;
 import java.util.*;
 
-/** Queue-backed progress and account-level activity. */
+/** Minimal queue-backed notification: progress, current account, downloaded count and controls. */
 final class DownloadNotification {
-  private static String t(Context context, String value) {
-    return com.instagram.insfav.UiText.text(context, value);
-  }
-
   private static long lastAt;
   private static String lastPhase = "";
 
@@ -19,7 +19,7 @@ final class DownloadNotification {
     c.getSystemService(NotificationManager.class)
         .createNotificationChannel(
             new NotificationChannel(
-                "downloads", "Thumbnail downloads", NotificationManager.IMPORTANCE_LOW));
+                "downloads", "INSFAV Plus", NotificationManager.IMPORTANCE_LOW));
   }
 
   static final class Progress {
@@ -87,41 +87,52 @@ final class DownloadNotification {
     Notification.Builder builder =
         new Notification.Builder(c, "downloads")
             .setSmallIcon(R.drawable.ic_download_status)
-            .setContentTitle("INSFAV Plus · " + t(c, "Thumbnail Fetcher"))
-            .setContentText("STARTING · Loading saved queue and index")
-            .setProgress(0, 0, true)
+            .setContentTitle("INSFAV Plus")
+            .setContentText("0%")
+            .setStyle(new Notification.BigTextStyle().bigText("0%\nİndirilenler 0"))
+            .setProgress(100, 0, false)
             .setOnlyAlertOnce(true)
             .setOngoing(true);
-    addKeepAwakeAction(c, builder);
+    addActions(c, builder, true);
     return builder.build();
   }
 
-  private static String accountActivity(Context c) {
+  private static String currentAccount() {
     List<String> active = QueueControl.activeUsernames();
-    if (!active.isEmpty()) {
-      String line = t(c, "Downloading") + " @" + active.get(0);
-      if (active.size() > 1) line += " · +" + (active.size() - 1);
-      return line;
-    }
+    if (!active.isEmpty()) return active.get(0);
+    return QueueControl.lastAccount();
+  }
 
-    String user = QueueControl.lastAccount();
-    if (user.isEmpty()) return "";
+  private static boolean lastAccountCompleted() {
+    if (!QueueControl.activeUsernames().isEmpty()) return false;
     String result = QueueControl.lastAccountResult();
-    if (result.equals("Downloaded"))
-      return "✓ @" + user + " · " + t(c, "Downloaded");
-    if (result.equals("Existing"))
-      return "✓ @" + user + " · " + t(c, "Existing");
-    if (result.equals("Retry later"))
-      return "@" + user + " · " + t(c, "Retry Later");
-    if (result.equals("Unavailable"))
-      return "@" + user + " · " + t(c, "Unavailable");
-    if (result.equals("No image"))
-      return "@" + user + " · " + t(c, "Skipped No Image");
-    if (result.equals("Paused"))
-      return "@" + user + " · " + t(c, "Paused");
-    if (result.equals("Waiting"))
-      return "@" + user + " · " + t(c, "Waiting");
-    return "@" + user + " · " + t(c, "Failed");
+    return result.equals("Downloaded") || result.equals("Existing");
+  }
+
+  private static CharSequence accountLine(Context c, Progress progress) {
+    String username = currentAccount();
+    SpannableStringBuilder line =
+        new SpannableStringBuilder(progress.percent + "%");
+    if (!username.isEmpty()) {
+      line.append("  @").append(username);
+      if (lastAccountCompleted()) {
+        line.append("  ");
+        Drawable check = c.getDrawable(R.drawable.ic_account_check);
+        if (check != null) {
+          int size = Math.round(18 * c.getResources().getDisplayMetrics().density);
+          check.setBounds(0, 0, size, size);
+          line.append("\uFFFC");
+          line.setSpan(
+              new ImageSpan(check, ImageSpan.ALIGN_CENTER),
+              line.length() - 1,
+              line.length(),
+              Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        } else {
+          line.append("  ✓");
+        }
+      }
+    }
+    return line;
   }
 
   static Notification create(Context c, String phase) {
@@ -160,49 +171,10 @@ final class DownloadNotification {
             new Intent(c, MainActivity.class),
             PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
 
-    String activity = accountActivity(c);
-    String compact =
-        activity.isEmpty()
-            ? t(c, progress.status) + " · " + t(c, "Downloaded") + " " + progress.downloaded
-            : activity;
-    String detail =
-        "Downloaded "
-            + progress.downloaded
-            + " · Remaining "
-            + progress.pending
-            + "\nExisting "
-            + progress.existing
-            + " · Skipped "
-            + progress.skipped
-            + " · Failed "
-            + progress.failed;
-    if (!activity.isEmpty()) detail = activity + "\n" + detail;
-    if (progress.held > 0) detail += "\n" + progress.held + " saved for manual Retry";
-
-    if (rate) {
-      long until = prefs.getLong("retryAt", 0);
-      detail +=
-          "\n"
-              + (prefs.getInt("blockedHttp", 0) == 429 ? "HTTP 429" : "Instagram rate-limit page")
-              + (until > 0
-                  ? " · Cooldown until "
-                      + new java.text.SimpleDateFormat("HH:mm:ss", Locale.getDefault())
-                          .format(new Date(until))
-                  : " · Cooldown duration unknown")
-              + "\n"
-              + (WorkScheduler.enabled(prefs)
-                  ? "Automatic resume scheduled within working hours; Android may defer"
-                  : "Resume manually after cooldown");
-    }
-    if (progress.status.equals("Paused") && prefs.getBoolean("userPaused", false))
-      detail += "\nPaused by user; saved progress retained";
-    if (failed)
-      detail +=
-          "\n" + prefs.getString("blocked", "Unknown error") + " · Queue and images preserved";
-
+    CharSequence account = accountLine(c, progress);
+    String detail = account + "\nİndirilenler " + progress.downloaded;
     int icon =
-        rate
-                || progress.status.equals("Authentication Required")
+        rate || progress.status.equals("Authentication Required")
                 || progress.status.equals("Completed with failures")
             ? R.drawable.ic_download_warning
             : failed
@@ -211,48 +183,34 @@ final class DownloadNotification {
     Notification.Builder builder =
         new Notification.Builder(c, "downloads")
             .setSmallIcon(icon)
-            .setContentTitle("INSFAV Plus · " + t(c, "Thumbnail Fetcher"))
-            .setContentText(compact)
+            .setContentTitle("INSFAV Plus")
+            .setContentText(account)
             .setStyle(new Notification.BigTextStyle().bigText(detail))
             .setContentIntent(open)
             .setOnlyAlertOnce(true)
             .setOngoing(!terminal || keepAfterCompletion || keepForRecovery)
             .setAutoCancel(terminal && !keepAfterCompletion && !keepForRecovery)
-            .setProgress(Math.max(1, progress.total), progress.done, false);
-    if (keepAwake) builder.setSubText(t(c, "Keep awake: ON"));
-    if (progress.status.equals("Starting")) {
-      int total = prefs.getInt("indexTotal", 0), processed = prefs.getInt("indexProcessed", 0);
-      builder
-          .setProgress(total, processed, total == 0)
-          .setContentText(
-              total > 0
-                  ? "STARTING · Indexing " + processed + " / " + total
-                  : "STARTING · Loading persistent index");
-    }
+            .setProgress(100, progress.percent, false);
     if (rate && prefs.getLong("retryAt", 0) > System.currentTimeMillis())
       builder
           .setWhen(prefs.getLong("retryAt", 0))
           .setUsesChronometer(true)
           .setChronometerCountDown(true);
     if (completed && !keepAfterCompletion) builder.setTimeoutAfter(6000);
-    if (!terminal)
-      for (String action : new String[] {"pause", "stop"}) {
-        PendingIntent control =
-            PendingIntent.getBroadcast(
-                c,
-                action.equals("pause") ? 1 : 2,
-                new Intent(c, QueueControlReceiver.class).setAction(action),
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        builder.addAction(
-            new Notification.Action.Builder(
-                    null, t(c, action.equals("pause") ? "Pause" : "Stop"), control)
-                .build());
-      }
-    addKeepAwakeAction(c, builder);
+    addActions(c, builder, !terminal);
     return builder.build();
   }
 
-  private static void addKeepAwakeAction(Context c, Notification.Builder builder) {
+  private static void addActions(Context c, Notification.Builder builder, boolean includeStop) {
+    if (includeStop) {
+      PendingIntent stop =
+          PendingIntent.getBroadcast(
+              c,
+              2,
+              new Intent(c, QueueControlReceiver.class).setAction("stop"),
+              PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+      builder.addAction(new Notification.Action.Builder(null, "Durdur", stop).build());
+    }
     boolean enabled = KeepAwakeController.enabled(c);
     PendingIntent toggle =
         PendingIntent.getBroadcast(
@@ -262,9 +220,7 @@ final class DownloadNotification {
             PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     builder.addAction(
         new Notification.Action.Builder(
-                null,
-                t(c, enabled ? "Turn keep awake off" : "Keep awake"),
-                toggle)
+                null, enabled ? "Açık tut: Açık" : "Açık tut", toggle)
             .build());
   }
 
@@ -318,7 +274,6 @@ final class DownloadNotification {
 
     long now = android.os.SystemClock.elapsedRealtime();
     if (now - lastAt < 1000 && phase.equals(lastPhase)) return;
-    // Account changes are reflected without producing a notification update for every poll.
     if (now - lastAt < 1000) return;
     lastAt = now;
     lastPhase = phase;
