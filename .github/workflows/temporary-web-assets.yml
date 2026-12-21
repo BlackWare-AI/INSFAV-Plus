@@ -1,0 +1,33 @@
+name: Temporary web asset generation
+on:
+  push:
+    branches: [feature/favorite-hd-profile-archive]
+    paths:
+      - 'web/app.js'
+      - 'web/index.html'
+      - 'web/style.css'
+      - 'web/i18n/**'
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/favorite-hd-profile-archive
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run web
+      - name: Commit generated web assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/assets web/maps web/i18n-catalog.js tools/web-bundle.json app/src/main/res/drawable-nodpi/insfav_plus_logo.jpg
+          if ! git diff --cached --quiet; then
+            git commit -m "Regenerate packaged web assets"
+            git push origin HEAD:feature/favorite-hd-profile-archive
+          fi
