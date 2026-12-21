@@ -29,7 +29,7 @@ window.nativeEvent=(event,data)=>{
   if(event==='bootstrap'||event==='imported'){
    if(event==='bootstrap'&&data.columns!==undefined)viewMode=[0,2,3,4,5].includes(data.columns)?data.columns:0;
     if(event==='bootstrap'&&data.folderColumns!==undefined){folderColumns=normalizeFolderColumns(data.folderColumns);updateFolderViewChoice();}
-   if(data.language)I.choose(data.language);profiles=data.profiles||{};favoriteUsers=new Set(data.favoriteUsers||[]);state=data;if(data.app)appInfo=data.app;if(data.stats)stats=data.stats;
+   if(data.language)I.choose(data.language);profiles=data.profiles||{};favoriteUsers=new Set(data.favoriteUsers||[]);state=data;updateFavoriteControls();if(data.app)appInfo=data.app;if(data.stats)stats=data.stats;
    if(data.raw)setDocument(data.raw);else{doc=null;rebuild();}
    if(event==='imported'){stats.load++;message('JSON imported. All original fields preserved.');}
    bootstrapReady=true;clearTimeout(bootstrapTimer);$('startup-error').hidden=true;updateSettings();$('splash').hidden=true;
