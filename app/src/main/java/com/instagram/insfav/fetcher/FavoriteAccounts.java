@@ -59,9 +59,21 @@ public final class FavoriteAccounts {
 
   public static synchronized String withExportedFavorites(Context context, String original)
       throws Exception {
-    Object parsed = new org.json.JSONTokener(original).nextValue();
-    if (!(parsed instanceof JSONObject)) return original;
-    return ((JSONObject) parsed).put(EXPORT_KEY, new JSONArray(list(context))).toString(2);
+    Object parsed;
+    if (original == null || original.trim().isEmpty()) {
+      parsed = new JSONObject().put("favorite_page_pref", new JSONArray());
+    } else {
+      parsed = new org.json.JSONTokener(original).nextValue();
+    }
+    JSONObject root;
+    if (parsed instanceof JSONObject) {
+      root = (JSONObject) parsed;
+    } else if (parsed instanceof JSONArray) {
+      root = new JSONObject().put("favorite_page_pref", parsed);
+    } else {
+      throw new IOException("BACKUP_FORMAT_INVALID");
+    }
+    return root.put(EXPORT_KEY, new JSONArray(list(context))).toString(2);
   }
 
   public static synchronized void importFavorites(Context context, String raw) {
