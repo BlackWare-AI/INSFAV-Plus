@@ -8,7 +8,7 @@ let viewMode=native?0:(()=>{try{return Number(localStorage.getItem('insfav-plus-
 if(![0,2,3,4,5].includes(viewMode))viewMode=0;
 let folderColumns=native?0:(()=>{try{return normalizeFolderColumns(localStorage.getItem('insfav-plus-folder-columns'));}catch(_){return 0;}})();
 function releaseRow(node){
- for(const button of node.querySelectorAll('.avatar')){releaseAvatar(button);button.onclick=null;button.removeAttribute('data-user');button._rowIndex=-1;button.replaceChildren();}
+ for(const button of node.querySelectorAll('.avatar')){clearTimeout(button._favoriteHold);button._favoriteHold=0;releaseAvatar(button);button.onclick=button.onpointerdown=button.onpointermove=button.onpointerup=button.onpointercancel=button.oncontextmenu=null;button.removeAttribute('data-user');button._rowIndex=-1;button.replaceChildren();}
  const link=node.querySelector('.card-link');if(!link)return;
  clearTimeout(link._hold);link._hold=0;
  link.onclick=link.oncontextmenu=link.onkeydown=link.onpointerdown=link.onpointermove=link.onpointerup=link.onpointercancel=null;
@@ -19,7 +19,7 @@ function gridGeometry(){if(!viewMode)return null;const width=$('list').clientWid
 function applyViewMode(columns){viewMode=[0,2,3,4,5].includes(Number(columns))?Number(columns):0;$('app').classList.toggle('matrix-mode',!!viewMode);rebuild();updateViewChoice();}
 
 let doc=null,profiles={},stats={usage:0,load:0,clear:0},state={},opened=new Set(),query='',rows=[],positions=[0],mounted=new Map(),scheduled=false,previousFocus=null,lastFocus=null,viewerUser='',toastTimer=0,cacheVersion=0,lastRevision='',imageFailureTimer=0,fullLoader=null,appInfo={},fetcherState={},viewerToken='',remoteLoader=null,remoteShown=false,fetcherPoll=0,favoriteUsers=new Set(),favoriteOnly=false;
-function bindMatrixFavorite(button,user){let hold=0,start=null;button._favoriteTriggered=false;const cancel=()=>{clearTimeout(hold);hold=0;};button.onpointerdown=e=>{cancel();button._favoriteTriggered=false;start={x:e.clientX,y:e.clientY};hold=setTimeout(()=>{hold=0;button._favoriteTriggered=true;button.classList.remove('favorite-confirm');void button.offsetWidth;button.classList.add('favorite-confirm');request('favorite-add-matrix',{user});setTimeout(()=>button.classList.remove('favorite-confirm'),850);},3000);};button.onpointermove=e=>{if(start&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>10)cancel();};button.onpointerup=button.onpointercancel=cancel;button.oncontextmenu=e=>{e.preventDefault();};button.classList.toggle('is-favorite',favoriteUsers.has(user));}
+function bindMatrixFavorite(button,user){let start=null;button._favoriteTriggered=false;const cancel=()=>{clearTimeout(button._favoriteHold);button._favoriteHold=0;};button.onpointerdown=e=>{cancel();button._favoriteTriggered=false;start={x:e.clientX,y:e.clientY};try{button.setPointerCapture(e.pointerId);}catch(_){}button._favoriteHold=setTimeout(()=>{button._favoriteHold=0;button._favoriteTriggered=true;button.classList.remove('favorite-confirm');void button.offsetWidth;button.classList.add('favorite-confirm');request('favorite-add-matrix',{user});setTimeout(()=>button.classList.remove('favorite-confirm'),850);},3000);};button.onpointermove=e=>{if(start&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>10)cancel();};button.onpointerup=button.onpointercancel=()=>{cancel();start=null;};button.oncontextmenu=e=>{e.preventDefault();};button.classList.toggle('is-favorite',favoriteUsers.has(user));}
 function placeholder(button){const icon=document.createElement('span');icon.className='person-placeholder';icon.setAttribute('aria-hidden','true');button.replaceChildren(icon);}
 const motionStyle=getComputedStyle(document.documentElement),motion={duration:parseFloat(motionStyle.getPropertyValue('--motion-base'))||160,easing:motionStyle.getPropertyValue('--motion-ease').trim()||'ease-out'};
 function request(command,extra={}){if(native)Android.request(JSON.stringify({command,...extra}));else previewCommand(command,extra);}
@@ -112,7 +112,7 @@ function rebuild(preserve=false){
  rows=C.folderGridRows(C.rowsFor(groups,opened,!!query.trim(),gridGeometry()),folderColumns,opened,!!query.trim());positions=C.offsets(rows);
  $('list').style.height=positions.at(-1)+'px';
  if(!preserve){for(const node of mounted.values()){releaseRow(node);node.remove();}mounted.clear();}
- $('empty').hidden=!!doc;$('search-info').classList.toggle('visible',!!query.trim()||!!resultFilter);
+ $('empty').hidden=!!doc;$('search-info').classList.toggle('visible',!!query.trim()||!!resultFilter||favoriteOnly);
  $('search-info').textContent=groups.reduce((count,collection)=>count+collection.items.length,0)+' '+t('RESULTS');renderVisible();listScroll.contentChanged(rows.some(row=>row.type==='account'||row.type==='matrix'||row.type==='folder-grid'));
 }
 function highlighted(el,text){el.replaceChildren();const q=query.trim();if(!q){el.textContent=text;return;}const displayName=el.classList.contains('card-name'),source=displayName?C.foldDisplay(text):text.toLocaleLowerCase('en'),needle=displayName?C.foldDisplay(q):q.toLocaleLowerCase('en');let p=0,i;while((i=source.indexOf(needle,p))!==-1){el.append(document.createTextNode(text.slice(p,i)));const mark=document.createElement('mark');mark.textContent=text.slice(i,i+q.length);el.append(mark);p=i+q.length;}el.append(document.createTextNode(text.slice(p)));}
