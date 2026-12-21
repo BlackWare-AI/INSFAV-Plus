@@ -13,7 +13,7 @@ const {chromium}=require('playwright');
  let checks=0;const errors=[],check=(value,label)=>{assert.ok(value,label);checks++;};
  const settle=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  try{
-  const page=await browser.newPage({viewport:{width:393,height:850},hasTouch:true,reducedMotion:'no-preference',locale:'en-GB'});
+  const page=await browser.newPage({viewport:{width:393,height:850},hasTouch:true,reducedMotion:'reduce',locale:'en-GB'});
   page.on('pageerror',error=>errors.push(error.message));
   await page.addInitScript(()=>{
    window.commands=[];window.favorites=[];const items=Array.from({length:15000},(_,i)=>({pageId:'user_'+i+'_long_username_abcdef',name:'Display name '+i}));
@@ -82,6 +82,7 @@ const {chromium}=require('playwright');
     check(scrollEffects.down.opacity==='0.1'&&scrollEffects.down.filter==='blur(1px)'&&scrollEffects.up.opacity==='0.1'&&scrollEffects.up.filter==='blur(1px)','Pending avatar placeholder uses the requested 10% opacity and subtle blur');
     const avatar=page.locator('.matrix-account .avatar').first(),box=await avatar.boundingBox();
     const before=await page.evaluate(()=>commands.filter(c=>c.command==='open').length);
+    await page.emulateMedia({reducedMotion:'no-preference'});
     const cdp=await page.context().newCDPSession(page);
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2,id:1}]});
     await page.waitForTimeout(3050);
