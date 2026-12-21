@@ -339,6 +339,30 @@ public class QueueReliabilityTest {
   }
 
   @Test(timeout = 15000)
+  public void newestMissingImagesAreQueuedAheadOfOlderMissingAndExistingImagesAreExcluded() throws Exception {
+    users = Arrays.asList("oldest_missing", "old_existing", "middle_missing",
+        "recent_existing", "newest_missing");
+    byte[] local = ThumbnailCodec.convert(png);
+    Files.write(new File(folder, "old_existing.webp").toPath(), local);
+    Files.write(new File(folder, "recent_existing.webp").toPath(), local);
+    try (QueueStore q = new QueueStore(c)) {
+      q.sync(users);
+    }
+
+    run("missing");
+
+    assertEquals(
+        Arrays.asList("newest_missing", "middle_missing", "oldest_missing"), requests);
+    try (QueueStore q = new QueueStore(c)) {
+      assertEquals("EXISTING", status(q, "old_existing"));
+      assertEquals("EXISTING", status(q, "recent_existing"));
+      assertTrue(q.eligible().isEmpty());
+    }
+    run("resume");
+    assertEquals(3, requests.size());
+  }
+
+  @Test(timeout = 15000)
   public void explicitTextPolicySkipsOnceAndImmediatelyContinues() {
     fault = "FAST_UNAVAILABLE";
     run("missing", "bad", "good");

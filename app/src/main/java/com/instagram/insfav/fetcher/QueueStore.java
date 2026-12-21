@@ -314,26 +314,23 @@ final class QueueStore extends SQLiteOpenHelper {
             new Object[] {code});
   }
 
-  // Source favorites are oldest first. Dispatch newest eligible entries without reordering storage.
+  // Source favorites are oldest first. Only accounts without a verified local image enter
+  // the missing-image queue; among those, dispatch the newest account first.
+  private static final String ELIGIBLE_MISSING_SQL =
+      "SELECT a.username FROM accounts a WHERE (a.status='PENDING' OR"
+          + " (a.status='RETRY_LATER' AND a.attempts=0))"
+          + " AND NOT EXISTS (SELECT 1 FROM fetch_images i WHERE i.username=a.username"
+          + " AND i.readable=1 AND i.needs_check=0) ORDER BY a.position DESC";
+
   String next() {
-    try (Cursor c =
-        getReadableDatabase()
-            .rawQuery(
-                "SELECT username FROM accounts WHERE status='PENDING' OR (status='RETRY_LATER' AND"
-                    + " attempts=0) ORDER BY position DESC LIMIT 1",
-                null)) {
+    try (Cursor c = getReadableDatabase().rawQuery(ELIGIBLE_MISSING_SQL + " LIMIT 1", null)) {
       return c.moveToFirst() ? c.getString(0) : null;
     }
   }
 
   List<String> eligible() {
     ArrayList<String> result = new ArrayList<>();
-    try (Cursor c =
-        getReadableDatabase()
-            .rawQuery(
-                "SELECT username FROM accounts WHERE status='PENDING' OR (status='RETRY_LATER' AND"
-                    + " attempts=0) ORDER BY position DESC",
-                null)) {
+    try (Cursor c = getReadableDatabase().rawQuery(ELIGIBLE_MISSING_SQL, null)) {
       while (c.moveToNext()) result.add(c.getString(0));
     }
     return result;
