@@ -114,8 +114,13 @@ public final class Fetcher {
     HdThumbnailJobs.recover(context,h);
     // A new process must not replay an old foreground/background start request.
     SessionState.requireManualStart(context);
+    KeepAwakeController.restore(context);
     lastSynced = null;
     if (!running()) DownloadNotification.clear(context);
+    if (SessionState.userStarted(context) && WorkScheduler.enabled(SessionState.prefs(context))) {
+      WorkScheduler.recovery(context);
+      WorkScheduler.plan(context, false);
+    }
     try {
       watchSource();
     } catch (RuntimeException unavailable) {
