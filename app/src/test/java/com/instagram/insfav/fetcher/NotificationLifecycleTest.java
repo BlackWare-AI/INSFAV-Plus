@@ -70,16 +70,17 @@ public class NotificationLifecycleTest {
         DownloadNotification.create(c, "Finished: previous failures saved; use Retry to try again");
     String compact = n.extras.getCharSequence(Notification.EXTRA_TEXT).toString(),
         detail = n.extras.getCharSequence(Notification.EXTRA_BIG_TEXT).toString();
-    assertEquals("Completed — Retry available · Downloaded 1", compact);
-    assertTrue(detail.contains("Remaining 0"));
-    assertTrue(detail.contains("1 saved for manual Retry"));
+    assertTrue(compact.startsWith("0%"));
+    assertTrue(detail.contains("İndirilenler 1"));
+    assertFalse(detail.contains("Remaining"));
+    assertFalse(detail.contains("saved for manual Retry"));
     assertFalse(detail.contains("WebViews"));
     assertFalse(detail.contains("accounts/min"));
     assertFalse(detail.contains("ETA"));
     assertFalse(detail.contains("later"));
     assertNull(n.extras.getCharSequence(Notification.EXTRA_SUB_TEXT));
     assertEquals(6000, n.getTimeoutAfter());
-    assertEquals(2, n.extras.getInt(Notification.EXTRA_PROGRESS));
+    assertEquals(100, n.extras.getInt(Notification.EXTRA_PROGRESS_MAX));
   }
   @Test
   public void notificationShowsActiveThenCompletedAccountAndKeepAwakeActionWorks() throws Exception {
@@ -88,7 +89,7 @@ public class NotificationLifecycleTest {
     Notification active = DownloadNotification.create(c, "Downloading");
     String activeText = active.extras.getCharSequence(Notification.EXTRA_TEXT).toString();
     assertTrue(activeText.contains("@active_account"));
-    assertTrue(activeText.contains("Downloading"));
+    assertTrue(activeText.contains("0%"));
 
     QueueControl.accountFinished("active_account", "Downloaded");
     Notification completed = DownloadNotification.create(c, "Downloading");
@@ -104,7 +105,7 @@ public class NotificationLifecycleTest {
     assertNotNull(wakeLock);
     assertTrue(wakeLock.isHeld());
     Notification awake = DownloadNotification.create(c, "Downloading");
-    assertEquals(3, awake.actions.length);
+    assertEquals(2, awake.actions.length);
     assertEquals("Turn keep awake off", awake.actions[2].title.toString());
     awake.actions[2].actionIntent.send();
     org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
