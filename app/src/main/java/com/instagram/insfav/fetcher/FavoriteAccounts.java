@@ -98,9 +98,9 @@ public final class FavoriteAccounts {
     } catch (Exception ignored) { }
   }
 
-  /** Saves original response bytes, never the resized viewer bitmap or WebP thumbnail. */
+  /** Saves original response bytes captured while the caller confirmed this account was favorite. */
   public static synchronized void archive(Context context, String user, byte[] source) throws Exception {
-    if (source == null || !contains(context, user)) return;
+    if (source == null) return;
     HdThumbnailWriter.validate(source);
     Fetcher.Host host = Fetcher.host();
     Uri tree = Uri.parse(host.tree());
