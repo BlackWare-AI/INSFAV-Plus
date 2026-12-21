@@ -148,6 +148,10 @@ final class DownloadNotification {
             || progress.status.equals("Authentication Required");
     boolean keepAfterCompletion =
         keepAwake && phase.equals("Completed") && progress.status.equals("Completed");
+    boolean keepForRecovery =
+        keepAwake
+            && WorkScheduler.enabled(prefs)
+            && (rate || phase.startsWith("Paused") || phase.startsWith("Interrupted"));
 
     PendingIntent open =
         PendingIntent.getActivity(
@@ -212,8 +216,8 @@ final class DownloadNotification {
             .setStyle(new Notification.BigTextStyle().bigText(detail))
             .setContentIntent(open)
             .setOnlyAlertOnce(true)
-            .setOngoing(!terminal || keepAfterCompletion)
-            .setAutoCancel(terminal && !keepAfterCompletion)
+            .setOngoing(!terminal || keepAfterCompletion || keepForRecovery)
+            .setAutoCancel(terminal && !keepAfterCompletion && !keepForRecovery)
             .setProgress(Math.max(1, progress.total), progress.done, false);
     if (keepAwake) builder.setSubText(t(c, "Keep awake: ON"));
     if (progress.status.equals("Starting")) {
@@ -288,11 +292,14 @@ final class DownloadNotification {
       }
       progress =
           new Progress(counts, phase, SessionState.prefs(c).getString("blocked", ""), held);
+      boolean keepAwake = KeepAwakeController.enabled(c);
       boolean keepCompleted =
-          phase.equals("Completed")
-              && progress.status.equals("Completed")
-              && KeepAwakeController.enabled(c);
-      if (!keepCompleted) {
+          phase.equals("Completed") && progress.status.equals("Completed") && keepAwake;
+      boolean keepRecoverable =
+          keepAwake
+              && WorkScheduler.enabled(SessionState.prefs(c))
+              && (rate || phase.startsWith("Paused") || phase.startsWith("Interrupted"));
+      if (!keepCompleted && !keepRecoverable) {
         KeepAwakeController.setEnabled(c, false, false);
         clear(c);
         return;
