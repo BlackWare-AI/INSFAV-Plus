@@ -55,10 +55,10 @@ async function waitForValue(page,predicate){const deadline=Date.now()+10000;whil
   check(await page.evaluate(()=>thumbnailMetrics().active<=6&&thumbnailMetrics().retained<=64),'browser image work and retained entries are bounded');
   await page.locator('.avatar').first().click();check(await page.locator('#viewer').isVisible(),'viewer opens cached local thumbnail');
   check(await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).stroke)==='rgb(255, 255, 255)'&&await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).fill)==='none','HD favorite star uses the exact white Add List color while unselected');
-  await page.locator('#viewer-favorite').click();await page.waitForFunction(()=>document.getElementById('viewer-favorite').getAttribute('aria-pressed')==='true');
+  await page.locator('#viewer-favorite').click();await waitForValue(page,()=>document.getElementById('viewer-favorite').getAttribute('aria-pressed')==='true');
   check(await page.evaluate(()=>commands.at(-1).command==='favorite-set'&&commands.at(-1).favorite===true),'HD favorite star sends the native favorite-add command');
   check(await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).fill)==='rgb(255, 68, 68)'&&await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).stroke)==='rgb(255, 68, 68)','selected HD star uses the exact Delete List danger red');
-  await page.locator('#viewer-favorite').click();await page.waitForFunction(()=>document.getElementById('viewer-favorite').getAttribute('aria-pressed')==='false');
+  await page.locator('#viewer-favorite').click();await waitForValue(page,()=>document.getElementById('viewer-favorite').getAttribute('aria-pressed')==='false');
   check(await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).stroke)==='rgb(255, 255, 255)'&&await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).fill)==='none','removing favorite restores the shared white outline');
   for(let i=0;i<100&&!await page.locator('#full-image').evaluate(el=>el.src.includes('/full/'));i++)await page.waitForTimeout(50);
   check(await page.evaluate(()=>commands.filter(c=>c.command==='view-remote').length===1),'viewer submits one interactive request to the shared native broker');
