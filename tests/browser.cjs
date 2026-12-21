@@ -137,7 +137,7 @@ async function waitForValue(page,predicate){const deadline=Date.now()+10000;whil
   const commandsBefore=await page.evaluate(()=>commands.length);
   await page.locator('#features-menu').click();
   check(await page.locator('#features-screen').isVisible(),'Features opens a separate screen');
-  check(await page.locator('#features-list li').count()===11,'Features retains existing capabilities and adds optional retrieval');
+  check(await page.locator('#features-list li').count()===15,'Features retains existing capabilities and adds optional retrieval');
   check(await page.locator('#features-screen').evaluate(el=>getComputedStyle(el).backgroundColor)==='rgb(0, 0, 0)','Features preserves AMOLED black');
   check(await page.locator('#features-screen').evaluate(el=>el.getAnimations()[0]?.effect.getTiming().duration===160),'Features uses the common entry duration');
   await page.keyboard.press('Escape');await page.locator('#features-screen').waitFor({state:'hidden'});
