@@ -1,0 +1,153 @@
+package com.instagram.insfav.fetcher;
+
+import android.content.ContentResolver;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.net.Uri;
+import android.provider.DocumentsContract;
+import android.database.Cursor;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/** Persistent account favorites and an append-only archive of original HD profile bytes. */
+public final class FavoriteAccounts {
+  private static final String PREFS = "favorite_accounts";
+  private static final String KEY = "usernames";
+  private static final String EXPORT_KEY = "insfav_plus_favorites";
+
+  private static SharedPreferences prefs(Context context) {
+    return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+  }
+
+  public static synchronized List<String> list(Context context) {
+    JSONArray values;
+    try { values = new JSONArray(prefs(context).getString(KEY, "[]")); }
+    catch (Exception ignored) { values = new JSONArray(); }
+    List<String> result = new ArrayList<>();
+    for (int i = 0; i < values.length(); i++) {
+      String user = Identity.normalize(values.optString(i));
+      if (Identity.valid(user) && !result.contains(user)) result.add(user);
+    }
+    Collections.sort(result);
+    return result;
+  }
+
+  public static synchronized boolean contains(Context context, String username) {
+    String user = Identity.normalize(username);
+    return Identity.valid(user) && list(context).contains(user);
+  }
+
+  public static synchronized boolean set(Context context, String username, boolean favorite) {
+    String user = Identity.normalize(username);
+    if (!Identity.valid(user)) return false;
+    List<String> users = list(context);
+    boolean changed = favorite ? users.add(user) : users.remove(user);
+    if (changed) {
+      JSONArray values = new JSONArray();
+      for (String item : users) values.put(item);
+      prefs(context).edit().putString(KEY, values.toString()).apply();
+    }
+    return favorite;
+  }
+
+  public static synchronized String withExportedFavorites(Context context, String original)
+      throws Exception {
+    Object parsed = new org.json.JSONTokener(original).nextValue();
+    if (!(parsed instanceof JSONObject)) return original;
+    return ((JSONObject) parsed).put(EXPORT_KEY, new JSONArray(list(context))).toString(2);
+  }
+
+  public static synchronized void importFavorites(Context context, String raw) {
+    try {
+      Object parsed = new org.json.JSONTokener(raw).nextValue();
+      if (!(parsed instanceof JSONObject)) return;
+      JSONObject root = (JSONObject) parsed;
+      if (!root.has(EXPORT_KEY)) return;
+      JSONArray values = root.optJSONArray(EXPORT_KEY);
+      if (values == null) return;
+      JSONArray clean = new JSONArray();
+      java.util.LinkedHashSet<String> unique = new java.util.LinkedHashSet<>();
+      for (int i = 0; i < values.length(); i++) {
+        String user = Identity.normalize(values.optString(i));
+        if (Identity.valid(user)) unique.add(user);
+      }
+      for (String user : unique) clean.put(user);
+      prefs(context).edit().putString(KEY, clean.toString()).apply();
+    } catch (Exception ignored) { }
+  }
+
+  /** Saves original response bytes, never the resized viewer bitmap or WebP thumbnail. */
+  public static void archive(Context context, String user, byte[] source) throws Exception {
+    if (source == null || !contains(context, user)) return;
+    HdThumbnailWriter.validate(source);
+    Fetcher.Host host = Fetcher.host();
+    Uri tree = Uri.parse(host.tree());
+    String directoryId = host.directory();
+    ContentResolver resolver = context.getContentResolver();
+    Uri selected = DocumentsContract.buildDocumentUriUsingTree(tree, directoryId);
+    Uri archive = null;
+    Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(
+        tree, DocumentsContract.getDocumentId(selected));
+    try (Cursor cursor = resolver.query(children,
+        new String[] {DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+          DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+          DocumentsContract.Document.COLUMN_MIME_TYPE}, null, null, null)) {
+      if (cursor == null) throw new IOException("HD_ARCHIVE_LIST_FAILED");
+      while (cursor.moveToNext()) {
+        if ("HDarchive".equals(cursor.getString(1))
+            && DocumentsContract.Document.MIME_TYPE_DIR.equals(cursor.getString(2))) {
+          archive = DocumentsContract.buildDocumentUriUsingTree(tree, cursor.getString(0));
+          break;
+        }
+      }
+    }
+    if (archive == null) {
+      archive = DocumentsContract.createDocument(resolver, selected,
+          DocumentsContract.Document.MIME_TYPE_DIR, "HDarchive");
+      if (archive == null) throw new IOException("HD_ARCHIVE_CREATE_FAILED");
+    }
+
+    String mime = "image/jpeg";
+    android.graphics.BitmapFactory.Options bounds = new android.graphics.BitmapFactory.Options();
+    bounds.inJustDecodeBounds = true;
+    android.graphics.BitmapFactory.decodeByteArray(source, 0, source.length, bounds);
+    if ("image/png".equals(bounds.outMimeType)) mime = "image/png";
+    else if ("image/webp".equals(bounds.outMimeType)) mime = "image/webp";
+    String extension = "image/png".equals(mime) ? ".png"
+        : "image/webp".equals(mime) ? ".webp" : ".jpg";
+    byte[] digest = MessageDigest.getInstance("SHA-256").digest(source);
+    StringBuilder hex = new StringBuilder();
+    for (int i = 0; i < 8; i++) hex.append(String.format(Locale.ROOT, "%02x", digest[i]));
+    String filename = Identity.outputFilename(user).replaceFirst("\\.webp$", "")
+        + "_" + hex + extension;
+
+    Uri archiveChildren = DocumentsContract.buildChildDocumentsUriUsingTree(
+        tree, DocumentsContract.getDocumentId(archive));
+    try (Cursor cursor = resolver.query(archiveChildren,
+        new String[] {DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null)) {
+      if (cursor == null) throw new IOException("HD_ARCHIVE_LIST_FAILED");
+      while (cursor.moveToNext()) if (filename.equals(cursor.getString(0))) return;
+    }
+    Uri file = DocumentsContract.createDocument(resolver, archive, mime, filename);
+    if (file == null) throw new IOException("HD_ARCHIVE_FILE_CREATE_FAILED");
+    boolean written = false;
+    try (OutputStream output = resolver.openOutputStream(file, "w")) {
+      if (output == null) throw new IOException("HD_ARCHIVE_WRITE_FAILED");
+      output.write(source);
+      output.flush();
+      written = true;
+    } finally {
+      if (!written) try { DocumentsContract.deleteDocument(resolver, file); }
+      catch (Exception ignored) { }
+    }
+  }
+
+  private FavoriteAccounts() {}
+}
