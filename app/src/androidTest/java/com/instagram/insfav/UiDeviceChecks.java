@@ -49,7 +49,7 @@ public final class UiDeviceChecks {
       instrumentation.runOnMainSync(
           () ->
               web.evaluateJavascript(
-                  "viewerUser='fixture_one';updateViewerFavorite();document.getElementById('viewer-favorite').click()",
+                  "document.getElementById('viewer').hidden=false;viewerUser='fixture_one';updateViewerFavorite();document.getElementById('viewer-favorite').click()",
                   null));
       deadline = SystemClock.elapsedRealtime() + 5000;
       while (!FavoriteAccounts.contains(c, "fixture_one")
