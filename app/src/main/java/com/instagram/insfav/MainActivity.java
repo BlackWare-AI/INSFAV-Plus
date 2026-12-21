@@ -695,7 +695,13 @@ public final class MainActivity extends Activity {
                       byte[] original = Fetcher.full(token);
                       if (original.length > 0) {
                         byte[] copy = original.clone();
-                        io.execute(() -> { try { FavoriteAccounts.archive(MainActivity.this, user, copy); } catch (Exception e) { store.log("hd_archive", "WRITE_FAILED"); send("message", "HD archive could not be saved. Check the selected thumbnail folder and its write permission."); } finally { java.util.Arrays.fill(copy, (byte) 0); } });
+                        try {
+                          java.util.concurrent.CompletableFuture.runAsync(() -> {
+                            try { FavoriteAccounts.archive(MainActivity.this, user, copy); }
+                            catch (Exception e) { store.log("hd_archive", "WRITE_FAILED"); send("message", "HD archive could not be saved. Check the selected thumbnail folder and its write permission."); }
+                            finally { java.util.Arrays.fill(copy, (byte) 0); }
+                          });
+                        } catch (RejectedExecutionException ignored) { java.util.Arrays.fill(copy, (byte) 0); }
                       }
                     }
                     break;
