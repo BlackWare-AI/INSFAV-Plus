@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Favorite HD profile archive
+
+- HD Viewer gains a 30 px favorite star; favorite usernames persist locally and are included in the standard JSON export/import.
+- Matrix avatars keep their normal tap behavior and existing press feedback. Holding an avatar for three seconds adds that account to favorites, shows a brief red confirmation animation, and fetches its original HD profile image for archiving.
+- Favorited accounts are available through the red star beside the main search field. The filter shows only saved favorites.
+- Original, unmodified HD profile bytes are stored under the selected `.thumbnails/HDarchive` folder. Content-hash filenames prevent duplicate copies while retaining older versions when a profile photo changes.
+- Removing an account from favorites never deletes its archived images. Archive downloads occur only when a favorite is opened in HD Viewer or explicitly added from the matrix; no account-wide background scan is introduced.
+
 ## 1.2.0 (build 24)
 
 - Önceki 256×256 WebP profil görselleri, yeni görsel doğrulandıktan sonra `.thumbnails/Archive` klasörüne değiştirilmeden arşivlenir. Arşiv, aynı hesabın her eski görselini ayrı dosya olarak tutar.
