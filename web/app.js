@@ -1,4 +1,5 @@
 'use strict';
+// Favorite account interactions and HD archive controls.
 const C=InsfavCore,$=id=>document.getElementById(id),native=!!window.Android,I=window.InsfavI18n,t=(text,args)=>I.text(text,args),uiText=(node,text)=>I.bind(node,text);
 let bootstrapReady=false,bootstrapTimer;
 let choiceOpener=null;
