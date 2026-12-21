@@ -305,6 +305,9 @@
     <item>Original HD profile images</item>
     <item>Three-second matrix avatar hold</item>
     <item>Favorite usernames included in JSON backup</item>
+    <item>Favorite account list</item>
+    <item>Three-second matrix avatar hold to favorite</item>
+    <item>Original HD profile image archive in .thumbnails/HDarchive</item>
   </string-array>
   <string-array name="ui_values">
     <item>@string/ui_74a883a037bc</item>
@@ -612,5 +615,8 @@
     <item>@string/ui_023616309ac7</item>
     <item>@string/ui_51b6aca84a0c</item>
     <item>@string/ui_2482a49e87d3</item>
+    <item>@string/ui_c7ccdbf3badd</item>
+    <item>@string/ui_476b45a2d961</item>
+    <item>@string/ui_6cca378f3e2c</item>
   </string-array>
 </resources>

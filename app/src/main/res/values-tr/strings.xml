@@ -305,4 +305,7 @@
     <string name="ui_023616309ac7" formatted="false">Orijinal HD profil görselleri</string>
     <string name="ui_51b6aca84a0c" formatted="false">Matris avatarına üç saniye basılı tutma</string>
     <string name="ui_2482a49e87d3" formatted="false">Favori kullanıcı adları JSON yedeğine eklenir</string>
+    <string name="ui_c7ccdbf3badd" formatted="false">Favori hesap listesi</string>
+    <string name="ui_476b45a2d961" formatted="false">Matris görünümünde avatarı 3 saniye basılı tutarak favoriye ekleme</string>
+    <string name="ui_6cca378f3e2c" formatted="false">Orijinal HD profil görsellerini .thumbnails/HDarchive klasöründe arşivleme</string>
 </resources>

@@ -305,4 +305,7 @@
     <string name="ui_023616309ac7" formatted="false">Original HD profile images</string>
     <string name="ui_51b6aca84a0c" formatted="false">Three-second matrix avatar hold</string>
     <string name="ui_2482a49e87d3" formatted="false">Favorite usernames included in JSON backup</string>
+    <string name="ui_c7ccdbf3badd" formatted="false">Favorite account list</string>
+    <string name="ui_476b45a2d961" formatted="false">Three-second matrix avatar hold to favorite</string>
+    <string name="ui_6cca378f3e2c" formatted="false">Original HD profile image archive in .thumbnails/HDarchive</string>
 </resources>

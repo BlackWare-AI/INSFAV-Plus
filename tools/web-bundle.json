@@ -1,9 +1,9 @@
 {
   "i18n-catalog.js": {
-    "sourceBytes": 22028,
-    "bundleBytes": 21905,
-    "sourceSha256": "6c5272558d9b706658afe6d2e2a864028103b38cda5f4585707d2f35dacd8833",
-    "bundleSha256": "c8f0501572b673cba07ba2f0f3dfd7510badd7851a8d87fd0f8fae73ee3a3d4d"
+    "sourceBytes": 22339,
+    "bundleBytes": 22216,
+    "sourceSha256": "d9a03cfbc84883e72f303c885982900cf33823d630bab1c426ff5336d6e87c13",
+    "bundleSha256": "fb1a4849d22a031a7d2875938de9d7cd2accdaf6fb8244f185bb083f7ba8e6d7"
   },
   "i18n.js": {
     "sourceBytes": 1187,
@@ -24,9 +24,9 @@
     "bundleSha256": "a2bbab2cb6f87e988316601972aee3aa1a653a18ab0539b8eba37e5dda1c498e"
   },
   "app.js": {
-    "sourceBytes": 73554,
+    "sourceBytes": 73560,
     "bundleBytes": 63765,
-    "sourceSha256": "dd264f10cac7c11f761f10779ef91c762ff9af72917a3a662191fb33bdac47ff",
+    "sourceSha256": "4e87c670f824deae4fd7b29074a70589a6743bcc820ac6d1c0fad7006448bde7",
     "bundleSha256": "853cb8b2dc6bc5039baf1030108583d5b6d8d77a6b749fdba1d8b71a04b9a3bf",
     "includedSources": {
       "avatar-loader.js": {
