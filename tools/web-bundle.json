@@ -118,8 +118,8 @@
   "matrix-favorite.css": {
     "sourceBytes": 1729,
     "bundleBytes": 1729,
-    "sourceSha256": "4c271bcfff4d48927d597077e3650ca096cc8264758b78253c3b5291be31eb34",
-    "bundleSha256": "4c271bcfff4d48927d597077e3650ca096cc8264758b78253c3b5291be31eb34"
+    "sourceSha256": "8297106fdb6f1ddda62ef20a8a87e2fe876acbc8232321c59da726b395631bd0",
+    "bundleSha256": "8297106fdb6f1ddda62ef20a8a87e2fe876acbc8232321c59da726b395631bd0"
   },
   "matrix-favorite.js": {
     "sourceBytes": 2604,
