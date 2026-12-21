@@ -19,6 +19,9 @@ public class NotificationLifecycleTest {
     c = RuntimeEnvironment.getApplication();
     c.deleteDatabase("fetcher-queue.db");
     SessionState.prefs(c).edit().clear().commit();
+    QueueControl.resetAccountActivity();
+    QueueControl.lock.set(false);
+    KeepAwakeController.setEnabled(c, false, false);
   }
 
   @Test
