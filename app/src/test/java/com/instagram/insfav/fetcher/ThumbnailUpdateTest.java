@@ -38,6 +38,11 @@ public class ThumbnailUpdateTest {
     return MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file.toPath()));
   }
   OutputFolder output() throws Exception { return new OutputFolder(context, harness.tree.toString()); }
+  File[] archived() {
+    File archive = new File(folder, "Archive");
+    File[] files = archive.listFiles((d, name) -> name.endsWith(".webp"));
+    return files == null ? new File[0] : files;
+  }
   void unchanged() throws Exception {
     assertTrue(target.exists()); assertArrayEquals(before, sha(target));
     assertArrayEquals(otherBefore, sha(other)); assertEquals(123450000L, target.lastModified());
@@ -48,10 +53,29 @@ public class ThumbnailUpdateTest {
     assertTrue(output.lastWriteCreated);
     assertArrayEquals(MessageDigest.getInstance("SHA-256").digest(next), sha(target));
     assertFalse(Arrays.equals(before, sha(target))); assertArrayEquals(otherBefore, sha(other));
+    assertEquals(1, archived().length);
+    assertArrayEquals(old, Files.readAllBytes(archived()[0].toPath()));
     int writes = harness.provider.writes;
     output.commit("example.webp", next, true);
     assertFalse(output.lastWriteCreated); assertEquals(writes, harness.provider.writes);
-    assertEquals(2, folder.list().length);
+    assertEquals(3, folder.list().length);
+    assertEquals(1, archived().length);
+  }
+
+  @Test public void everyReplacementAppendsTheExactPreviousWebpToArchive() throws Exception {
+    OutputFolder output = output();
+    byte[] first = Files.readAllBytes(target.toPath());
+    output.commit("example.webp", next, true);
+    byte[] second = Files.readAllBytes(target.toPath());
+    byte[] third = ThumbnailCodec.convert(CodecTest.png(720, 720, Color.GREEN));
+    output.commit("example.webp", third, true);
+    assertFalse(Arrays.equals(second, Files.readAllBytes(target.toPath())));
+    File[] history = archived();
+    assertEquals(2, history.length);
+    List<byte[]> archivedBytes = new ArrayList<>();
+    for (File item : history) archivedBytes.add(Files.readAllBytes(item.toPath()));
+    assertTrue(archivedBytes.stream().anyMatch(value -> Arrays.equals(first, value)));
+    assertTrue(archivedBytes.stream().anyMatch(value -> Arrays.equals(second, value)));
   }
 
   @Test public void smallSourceCannotReplaceOldEvenWhenConvertedTo256Webp() throws Exception {
@@ -106,7 +130,9 @@ public class ThumbnailUpdateTest {
     assertEquals(1, backups.length); assertArrayEquals(before, sha(backups[0]));
     harness.provider.crashAfterFinal = false; output();
     assertArrayEquals(MessageDigest.getInstance("SHA-256").digest(next), sha(target));
-    assertArrayEquals(otherBefore, sha(other)); assertEquals(2, folder.list().length);
+    assertArrayEquals(otherBefore, sha(other)); assertEquals(3, folder.list().length);
+    assertEquals(1, archived().length);
+    assertArrayEquals(old, Files.readAllBytes(archived()[0].toPath()));
   }
 
   @Test public void backupCleanupFailureRetainsJournalForSafeRetry() throws Exception {
@@ -114,9 +140,12 @@ public class ThumbnailUpdateTest {
     output().commit("example.webp", next, true);
     File journal = new File(context.getFilesDir(), "fetcher-write-journal.json");
     assertTrue(journal.exists()); byte[] verified = sha(target);
+    assertEquals(1, archived().length);
+    assertArrayEquals(old, Files.readAllBytes(archived()[0].toPath()));
     harness.provider.rejectBackupDelete = false; output();
     assertFalse(journal.exists()); assertArrayEquals(verified, sha(target));
-    assertArrayEquals(otherBefore, sha(other)); assertEquals(2, folder.list().length);
+    assertArrayEquals(otherBefore, sha(other)); assertEquals(3, folder.list().length);
+    assertEquals(1, archived().length);
   }
 
   @Test public void retryAndCatalogReindexPreserveBothSha256Values() throws Exception {

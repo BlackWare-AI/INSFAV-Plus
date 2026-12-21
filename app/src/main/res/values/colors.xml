@@ -1,1 +1,5 @@
-<resources><color name="icon_background">#000000</color></resources>
+<resources>
+    <color name="app_background">#000000</color>
+    <color name="app_foreground">#FFFFFF</color>
+    <color name="icon_background">@color/app_background</color>
+</resources>

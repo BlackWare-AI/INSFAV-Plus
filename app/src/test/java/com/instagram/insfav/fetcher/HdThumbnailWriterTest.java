@@ -121,6 +121,17 @@ public class HdThumbnailWriterTest {
         new OutputFolder(context,harness.tree.toString()); assertArrayEquals(first,saved()); assertOnlyFinal();
         assertFalse(journal.getBaseFile().exists());
     }
+    @Test public void changedHdPhotoArchivesThePrevious256WebpBeforeReplacingIt() throws Exception {
+        assertTrue(HdThumbnailWriter.save(context,host,"example",CodecTest.png(640,480,android.graphics.Color.BLUE)));
+        byte[] previous = saved();
+        assertTrue(HdThumbnailWriter.save(context,host,"example",CodecTest.png(900,900,android.graphics.Color.RED)));
+        assertFalse(Arrays.equals(previous,saved()));
+        File[] history = new File(folder,"Archive").listFiles((d,n)->n.endsWith(".webp"));
+        assertNotNull(history); assertEquals(1,history.length);
+        assertArrayEquals(previous,Files.readAllBytes(history[0].toPath()));
+        assertTrue(ThumbnailCodec.valid(saved()));
+    }
+
     @Test public void realRemoteCompletionSavesWithoutAnyAdditionalProviderRequest() throws Exception {
         remote(false,false);
     }

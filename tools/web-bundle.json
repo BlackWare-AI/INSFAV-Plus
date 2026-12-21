@@ -50,10 +50,10 @@
     "bundleSha256": "2d33f1c4cf0b0be6c263039f48d996c0fc6bd56b3262bc6089c911d0b8cf0a90"
   },
   "style.css": {
-    "sourceBytes": 23402,
-    "bundleBytes": 22688,
-    "sourceSha256": "f89dac5127fe4afb4ee5bd7777981c605f546af96937213844aa45d1418dd009",
-    "bundleSha256": "f9a5edfb24159173593fdded46bfb09ee6777fcb044b2c6f658a092316c8d792"
+    "sourceBytes": 24667,
+    "bundleBytes": 23953,
+    "sourceSha256": "1321003b6a02a062b04e95b6f13048a43f87e394540ec23c5ae200dc7c85b8b8",
+    "bundleSha256": "853c1ccd3e3bb798fc29c1d39d5e8095d2cc8ee1ab3506015e1b467f561ec800"
   },
   "fonts.css": {
     "sourceBytes": 2012,
@@ -62,10 +62,10 @@
     "bundleSha256": "0ee53b9b817fc788221b65a6ba9eb01dd27a55e84960deed61fd928b6aaecec5"
   },
   "index.html": {
-    "sourceBytes": 16417,
-    "bundleBytes": 16417,
-    "sourceSha256": "871539941218028726166e645cdcec4a18d784ab6c5baa2fd28d408a5b28af0f",
-    "bundleSha256": "871539941218028726166e645cdcec4a18d784ab6c5baa2fd28d408a5b28af0f"
+    "sourceBytes": 16356,
+    "bundleBytes": 16356,
+    "sourceSha256": "d8475f2a3634a062e61b7ed49bf37c1de101e9d98e8a88c4248ce4a2f2f862d8",
+    "bundleSha256": "d8475f2a3634a062e61b7ed49bf37c1de101e9d98e8a88c4248ce4a2f2f862d8"
   },
   "inter-0.woff2": {
     "sourceBytes": 25088,
