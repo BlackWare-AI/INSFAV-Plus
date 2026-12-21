@@ -45,7 +45,7 @@ window.nativeEvent=(event,data)=>{
    if(revision!==lastRevision){lastRevision=revision;cacheVersion++;refreshAvatars(oldProfiles,changedUsers);}
    updateSettings();
   }
-  if(event==='favorites'){favoriteUsers=new Set(data.users||[]);updateFavoriteControls();rebuild();}
+  if(event==='favorites'){favoriteUsers=new Set(data.users||[]);updateFavoriteControls();if(favoriteOnly)rebuild();if(data.favorite&&data.user){const pulse=()=>{const avatar=[...document.querySelectorAll('.matrix-row .avatar')].find(button=>button.dataset.user===data.user);if(avatar){avatar.classList.remove('favorite-confirm');void avatar.offsetWidth;avatar.classList.add('favorite-confirm');setTimeout(()=>avatar.classList.remove('favorite-confirm'),850);}};if(favoriteOnly)requestAnimationFrame(pulse);else pulse();}}
   if(event==='view-mode')applyViewMode(data.columns);
    if(event==='folder-view-mode')applyFolderViewMode(data.folderColumns);
   if(event==='app-background')listScroll.cancel();
