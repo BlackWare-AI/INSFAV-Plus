@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 (build 24)
+
+- Önceki 256×256 WebP profil görselleri, yeni görsel doğrulandıktan sonra `.thumbnails/Archive` klasörüne değiştirilmeden arşivlenir. Arşiv, aynı hesabın her eski görselini ayrı dosya olarak tutar.
+- Uygulama içi açılış logosu ve yükleme animasyonu kaldırıldı; başlangıç hatası için kurtarma seçenekleri korundu.
+- Arayüz renkleri, arka plan, yüzey, kenarlık, metin, vurgu ve uyarı amaçlarına göre ortak palet değişkenlerinde birleştirildi.
+
 ## 1.1.16 (build 19)
 
 - HD önbelleği ve gerçek thumbnail SHA-256 doğrulamasıyla tekrarlanan indirme/dönüşümleri atlama.
