@@ -298,6 +298,13 @@
     <item>Keep awake</item>
     <item>Keep awake: ON</item>
     <item>Turn keep awake off</item>
+    <item>Favorite accounts</item>
+    <item>Add to favorites</item>
+    <item>Remove from favorites</item>
+    <item>Favorite accounts only</item>
+    <item>Original HD profile images</item>
+    <item>Three-second matrix avatar hold</item>
+    <item>Favorite usernames included in JSON backup</item>
   </string-array>
   <string-array name="ui_values">
     <item>@string/ui_74a883a037bc</item>
@@ -598,5 +605,12 @@
     <item>@string/ui_d9a58af0db31</item>
     <item>@string/ui_a2ba63277adf</item>
     <item>@string/ui_d3c7c48a9da0</item>
+    <item>@string/ui_f0a9b02c2e6c</item>
+    <item>@string/ui_7f3c0782afd7</item>
+    <item>@string/ui_18720329ca30</item>
+    <item>@string/ui_844fff9ebb3e</item>
+    <item>@string/ui_023616309ac7</item>
+    <item>@string/ui_51b6aca84a0c</item>
+    <item>@string/ui_2482a49e87d3</item>
   </string-array>
 </resources>

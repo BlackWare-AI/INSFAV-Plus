@@ -298,4 +298,11 @@
     <string name="ui_d9a58af0db31" formatted="false">Keep awake</string>
     <string name="ui_a2ba63277adf" formatted="false">Keep awake: ON</string>
     <string name="ui_d3c7c48a9da0" formatted="false">Turn keep awake off</string>
+    <string name="ui_f0a9b02c2e6c" formatted="false">Favorite accounts</string>
+    <string name="ui_7f3c0782afd7" formatted="false">Add to favorites</string>
+    <string name="ui_18720329ca30" formatted="false">Remove from favorites</string>
+    <string name="ui_844fff9ebb3e" formatted="false">Favorite accounts only</string>
+    <string name="ui_023616309ac7" formatted="false">Original HD profile images</string>
+    <string name="ui_51b6aca84a0c" formatted="false">Three-second matrix avatar hold</string>
+    <string name="ui_2482a49e87d3" formatted="false">Favorite usernames included in JSON backup</string>
 </resources>
