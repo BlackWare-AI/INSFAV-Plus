@@ -58,7 +58,7 @@ public final class UiDeviceChecks {
         throw new AssertionError("HD Viewer favorite did not persist through the native bridge");
       if (!awaitWebBoolean(
           instrumentation, web,
-          "document.getElementById('viewer-favorite').getAttribute('aria-pressed')==='true', 5000))
+          "document.getElementById('viewer-favorite').getAttribute('aria-pressed')==='true'", 5000))
         throw new AssertionError("HD Viewer did not receive the native favorite state");
 
       JSONObject favoriteBackup =
@@ -96,7 +96,7 @@ public final class UiDeviceChecks {
         throw new AssertionError("HD Viewer favorite could not be removed");
       if (!awaitWebBoolean(
           instrumentation, web,
-          "document.getElementById('viewer-favorite').getAttribute('aria-pressed')==='false', 5000))
+          "document.getElementById('viewer-favorite').getAttribute('aria-pressed')==='false'", 5000))
         throw new AssertionError("HD Viewer did not receive the unfavorite state");
       java.util.concurrent.atomic.AtomicReference<String> unselected =
           new java.util.concurrent.atomic.AtomicReference<>();
