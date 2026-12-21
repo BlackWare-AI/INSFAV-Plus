@@ -51,9 +51,9 @@
   },
   "style.css": {
     "sourceBytes": 24667,
-    "bundleBytes": 23955,
+    "bundleBytes": 23953,
     "sourceSha256": "1321003b6a02a062b04e95b6f13048a43f87e394540ec23c5ae200dc7c85b8b8",
-    "bundleSha256": "1384b828a9deab308ebfc70315e6107a157e8d481bdc1de03eca8ee8935120ae"
+    "bundleSha256": "853c1ccd3e3bb798fc29c1d39d5e8095d2cc8ee1ab3506015e1b467f561ec800"
   },
   "fonts.css": {
     "sourceBytes": 2012,
