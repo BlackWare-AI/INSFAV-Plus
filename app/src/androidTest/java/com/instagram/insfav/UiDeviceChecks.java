@@ -114,6 +114,10 @@ public final class UiDeviceChecks {
       if (!"none".equals(whiteOutline.getString(0))
           || !"rgb(255, 255, 255)".equals(whiteOutline.getString(1)))
         throw new AssertionError("Unselected favorite star is not a white outline");
+      instrumentation.runOnMainSync(() -> web.evaluateJavascript("closeViewer()", null));
+      if (!awaitWebBoolean(
+          instrumentation, web, "document.getElementById('viewer').hidden", 3000))
+        throw new AssertionError("HD Viewer did not close after device favorite smoke test");
       instrumentation.runOnMainSync(
           () -> web.evaluateJavascript("request('copy-missing-users')", null));
       java.util.concurrent.atomic.AtomicReference<String> actual =
