@@ -168,7 +168,7 @@ public final class FavoriteAccounts {
     }
     if (pending == null) {
       pending = DocumentsContract.createDocument(
-          resolver, archive, "application/octet-stream", pendingName);
+          resolver, archive, mime, pendingName);
       if (pending == null) throw new IOException("HD_ARCHIVE_FILE_CREATE_FAILED");
     }
     try (OutputStream output = resolver.openOutputStream(pending, "wt")) {
