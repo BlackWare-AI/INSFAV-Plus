@@ -19,6 +19,8 @@ public final class DownloadWorker extends Worker {
   public Result doWork() {
     Context c = getApplicationContext();
     if (BulkControl.disabled(c)) return Result.success();
+    SessionState.prefs(c).edit().putInt("notificationId", 2).commit();
+    KeepAwakeController.restore(c);
     if (!SessionState.userStarted(c) || !WorkScheduler.enabled(SessionState.prefs(c)))
       return Result.success();
     if (!QueueControl.lock.compareAndSet(false, true)) return Result.success();
