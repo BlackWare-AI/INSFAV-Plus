@@ -96,7 +96,7 @@ final class QueueEngine {
     int finished = 0, cached = 0;
     FetchBroker broker = FetchBroker.get(context);
     Map<String, CompletableFuture<byte[]>> flights = new LinkedHashMap<>();
-    boolean hoursEnded = false;
+    boolean scheduleEnded = false, yieldReached = false;
     QueueControl.completedPerMinute = 0;
     QueueControl.runProcessed = 0;
     QueueControl.lastResult = "";
@@ -140,14 +140,14 @@ final class QueueEngine {
                   : SessionState.pausedText(settings.getString("blocked", "")));
           return;
         }
-        if (!RunPolicy.read(settings).contains(ZonedDateTime.now())) hoursEnded = true;
-        if (bounded && System.currentTimeMillis() - started >= 120000) hoursEnded = true;
-        while (!hoursEnded
+        if (!RunPolicy.read(settings).contains(ZonedDateTime.now())) scheduleEnded = true;
+        if (bounded && System.currentTimeMillis() - started >= 120000) yieldReached = true;
+        while (!scheduleEnded && !yieldReached
             && !targets.isEmpty()
             && flights.size() < broker.capacity()
             && !interrupted()) {
           if (!RunPolicy.read(settings).contains(ZonedDateTime.now())) {
-            hoursEnded = true;
+            scheduleEnded = true;
             break;
           }
           String user = targets.remove();
@@ -175,8 +175,12 @@ final class QueueEngine {
           state("Downloading");
         }
         if (flights.isEmpty()) {
-          if (hoursEnded) {
+          if (scheduleEnded) {
             state("Paused — Outside Schedule");
+            return;
+          }
+          if (yieldReached) {
+            state("Waiting — Background batch yielded; next run scheduled");
             return;
           }
           if (targets.isEmpty()) {
@@ -203,6 +207,7 @@ final class QueueEngine {
           String user = f.getKey();
           byte[] original = null;
           boolean committing = false;
+          String accountStatus = "Failed";
           try {
             original = f.getValue().get();
             byte[] thumbnail = ThumbnailCodec.convert(original);
@@ -216,6 +221,7 @@ final class QueueEngine {
             Fetcher.host().imageWritten(output.metadata(user), settings.getString("tree", ""));
             queue.mark(user, output.lastWriteCreated ? "SUCCESS" : "EXISTING", "VALID_WEBP");
             QueueControl.lastResult = output.lastWriteCreated ? "SUCCESS" : "EXISTING";
+            accountStatus = output.lastWriteCreated ? "Downloaded" : "Existing";
             new Diagnostics(context).log("PROFILE", "SUCCESS", 0);
           } catch (ExecutionException e) {
             Throwable cause = e.getCause();
@@ -231,38 +237,49 @@ final class QueueEngine {
                     : new ProfileProvider.Failure("PROFILE_PROCESSING_ERROR");
             QueueControl.lastResult = error.code;
             if (error.code.equals("OUTSIDE_WORKING_HOURS")) {
-              hoursEnded = true;
+              scheduleEnded = true;
+              accountStatus = "Waiting";
             } else if (FailurePolicy.sessionTransient(error)) {
+              accountStatus = "Retry later";
               queue.mark(user, "RETRY_LATER", error.code);
               state("Waiting: session verification retry");
               return;
             } else if (FailurePolicy.pause(error)) {
+              accountStatus = "Paused";
               queue.mark(user, "RETRY_LATER", error.code);
               state(
                   error.code.equals("RATE_LIMITED")
                       ? "Rate Limited"
                       : SessionState.pausedText(error.code));
               return;
-            } else if (FailurePolicy.unavailable(error))
+            } else if (FailurePolicy.unavailable(error)) {
+              accountStatus = "Unavailable";
               queue.mark(user, "SKIPPED_UNAVAILABLE", error.code);
-            else if (FailurePolicy.noImage(error)) queue.mark(user, "SKIPPED_NO_IMAGE", error.code);
-            else if (FailurePolicy.retry(error)) {
+            } else if (FailurePolicy.noImage(error)) {
+              accountStatus = "No image";
+              queue.mark(user, "SKIPPED_NO_IMAGE", error.code);
+            } else if (FailurePolicy.retry(error)) {
+              accountStatus = "Retry later";
               queue.attempted(user);
               queue.mark(user, "RETRY_LATER", error.code);
             } else {
+              accountStatus = "Failed";
               queue.attempted(user);
               queue.mark(user, "FAILED", error.code);
             }
             QueueControl.lastResult = error.code;
             new Diagnostics(context).log("PROFILE", error.code, error.http);
           } catch (CancellationException e) {
+            accountStatus = "Retry later";
             queue.mark(user, "RETRY_LATER", "REQUEST_CANCELLED");
           } catch (IOException e) {
             if ("OUTPUT_EXISTING_PRESERVED".equals(e.getMessage())) {
+              accountStatus = "Failed";
               queue.mark(user, "FAILED", "OUTPUT_EXISTING_PRESERVED");
               QueueControl.lastResult = "OUTPUT_EXISTING_PRESERVED";
             } else {
               if (committing) throw e;
+              accountStatus = "Failed";
               queue.attempted(user);
               QueueControl.lastResult = Diagnostics.imageCode(e);
               queue.mark(user, "FAILED", QueueControl.lastResult);
@@ -270,6 +287,7 @@ final class QueueEngine {
           } catch (SecurityException | android.database.sqlite.SQLiteException e) {
             throw e;
           } catch (RuntimeException e) {
+            accountStatus = "Failed";
             QueueControl.lastResult = "PROFILE_PROCESSING_ERROR";
             queue.attempted(user);
             queue.mark(user, "FAILED", "PROFILE_PROCESSING_ERROR");
@@ -277,6 +295,7 @@ final class QueueEngine {
             new Diagnostics(context).log("PROFILE", "PROFILE_PROCESSING_ERROR", 0);
           } finally {
             if (original != null) Arrays.fill(original, (byte) 0);
+            QueueControl.accountFinished(user, accountStatus);
             it.remove();
           }
           Map<String, Integer> totals = queue.counts();
@@ -367,6 +386,7 @@ final class QueueEngine {
           .putLong("startedAt", 0)
           .apply();
       QueueControl.current = "";
+      QueueControl.clearActiveUsernames();
       QueueControl.etaSeconds = -1;
       Fetcher.publish();
     }
