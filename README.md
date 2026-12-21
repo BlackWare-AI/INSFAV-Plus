@@ -18,7 +18,7 @@ INSFAV Plus, InstaPro’dan dışa aktarılmış Instagram Favoriler koleksiyonl
 - Koleksiyonları, hesapları ve koleksiyon üyeliklerini gösterir; arama ve liste / 2–5 sütunlu matris görünümü sunar.
 - AMOLED siyah tasarım, Türkçe / İngilizce arayüz ve kalıcı görünüm ayarları kullanır.
 - Yerel WebP thumbnail’ları ve çevrimiçi HD profil görsellerini görüntüler. HD için önceden thumbnail dosyası bulunması gerekmez.
-- Hesapları HD Viewer yıldızıyla veya matris görünümünde avatara 3 saniye basılı tutarak favorilere ekler; favori filtresi yalnızca bu hesapları gösterir.
+- Hesapları HD Viewer kalp simgesiyle veya matris görünümünde avatara 3 saniye basılı tutarak favorilere ekler; favori filtresi yalnızca bu hesapları gösterir. Matris görünümünde üç saniyelik dokunma, avatarın içinde büyüyen kırmızı kalple doğrulanır; hızlı kaydırmada yüklenmeyi bekleyen avatarlar yalnızca kaydırma yönünde hafifçe soldurulur.
 - Favoriye alınmış hesapların orijinal HD profil fotoğrafları, yalnızca HD Viewer manuel açıldığında veya avatar uzun basma işlemiyle HD indirmesi başlatıldığında seçili `.thumbnails/HDarchive` klasörüne kaydedilir. Aynı görselin kopyası oluşturulmaz; değişen fotoğraflar önceki sürümleri koruyarak eklenir.
 - Favori kullanıcı adları JSON dışa/içe aktarmada korunur. HD arşiv görselleri JSON'a eklenmez; favoriden çıkarma arşiv dosyalarını silmez.
 - HD görselden 256×256 WebP thumbnail’ı bağımsız arka plan işiyle kaydeder; eksik thumbnail için dönüşüm göstergesi sunar. Görüntüleyicide başka profile geçmek yerel dönüşümü iptal etmez.

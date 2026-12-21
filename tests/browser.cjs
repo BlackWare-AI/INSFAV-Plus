@@ -54,12 +54,14 @@ async function waitForValue(page,predicate){const deadline=Date.now()+10000;whil
   check(await page.evaluate(()=>savedAvatar!==document.querySelector('.avatar img')),'explicit cache clear releases retained browser Image entries');
   check(await page.evaluate(()=>thumbnailMetrics().active<=6&&thumbnailMetrics().retained<=64),'browser image work and retained entries are bounded');
   await page.locator('.avatar').first().click();check(await page.locator('#viewer').isVisible(),'viewer opens cached local thumbnail');
-  check(await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).stroke)==='rgb(255, 255, 255)'&&await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).fill)==='none','HD favorite star uses the exact white Add List color while unselected');
+  check(await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).stroke)==='rgb(255, 255, 255)'&&await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).fill)==='none','HD favorite heart uses the exact white Add List color while unselected');
+  check(await page.locator('#viewer-favorite svg path').getAttribute('d').then(d=>d.startsWith('M20.84')),'HD Viewer uses the rounded heart path instead of a star');
+  check(await page.locator('#viewer-favorite svg').evaluate(el=>el.getBoundingClientRect().width===40&&getComputedStyle(el).strokeWidth==='1.8px')&&await page.locator('#viewer-favorite').evaluate(el=>el.offsetWidth===54&&getComputedStyle(el).bottom==='129px'),'HD heart is 40px, moves 20px upward and keeps the existing stroke weight');
   await page.locator('#viewer-favorite').click();await waitForValue(page,()=>document.getElementById('viewer-favorite').getAttribute('aria-pressed')==='true');
-  check(await page.evaluate(()=>commands.at(-1).command==='favorite-set'&&commands.at(-1).favorite===true),'HD favorite star sends the native favorite-add command');
-  check(await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).fill)==='rgb(255, 68, 68)'&&await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).stroke)==='rgb(255, 68, 68)','selected HD star uses the exact Delete List danger red');
+  check(await page.evaluate(()=>commands.at(-1).command==='favorite-set'&&commands.at(-1).favorite===true),'HD favorite heart sends the native favorite-add command');
+  check(await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).fill)==='rgb(255, 68, 68)'&&await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).stroke)==='rgb(255, 68, 68)','selected HD heart uses the exact Delete List danger red');
   await page.locator('#viewer-favorite').click();await waitForValue(page,()=>document.getElementById('viewer-favorite').getAttribute('aria-pressed')==='false');
-  check(await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).stroke)==='rgb(255, 255, 255)'&&await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).fill)==='none','removing favorite restores the shared white outline');
+  check(await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).stroke)==='rgb(255, 255, 255)'&&await page.locator('#viewer-favorite svg').evaluate(el=>getComputedStyle(el).fill)==='none','removing favorite restores the shared white heart outline');
   await page.locator('#viewer-favorite').click();await waitForValue(page,()=>document.getElementById('viewer-favorite').getAttribute('aria-pressed')==='true');
   check(await page.evaluate(()=>snapshot.favoriteUsers.includes('test.user')),'favorite can be added again without duplicating its username');
   for(let i=0;i<100&&!await page.locator('#full-image').evaluate(el=>el.src.includes('/full/'));i++)await page.waitForTimeout(50);
@@ -101,7 +103,8 @@ async function waitForValue(page,predicate){const deadline=Date.now()+10000;whil
   await page.evaluate(()=>scrollTo(0,400000));await page.waitForTimeout(100);check(await page.locator('.account').count()<30,'deep scrolling recycles rows');
   check(await page.evaluate(()=>thumbnailMetrics().rows<32&&thumbnailMetrics().pool<=32),'recycled row pool remains bounded during a large jump');
   check(await page.locator('.bottom-nav .nav-btn').count()===2,'bottom bar retains Information and the new Favorites filter');
-  check(await page.locator('#favorites-filter svg').evaluate(el=>getComputedStyle(el).fill)==='rgb(255, 68, 68)','bottom Favorites star also uses the shared Delete List danger red');
+  check(await page.locator('#favorites-filter svg').evaluate(el=>getComputedStyle(el).fill)==='rgb(255, 68, 68)','bottom Favorites heart also uses the shared Delete List danger red');
+  check(await page.locator('#favorites-filter svg path').getAttribute('d').then(d=>d.startsWith('M20.84'))&&await page.locator('#favorites-filter svg').evaluate(el=>getComputedStyle(el).strokeWidth==='1.5px'&&el.getBoundingClientRect().width===22),'Search-bar Favorites control uses the same rounded heart with its original stroke thickness');
   check(await page.locator('#favorites-filter').evaluate(el=>el.offsetWidth===document.getElementById('info-btn').offsetWidth),'Favorites and Information controls keep equal dimensions');
   await page.locator('#favorites-filter').click();
   check(await page.evaluate(()=>favoriteOnly),'Favorites filter toggles into the favorite-only view');
