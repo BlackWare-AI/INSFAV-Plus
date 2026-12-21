@@ -14,7 +14,7 @@
 - Original, unmodified HD profile bytes are stored under the selected `.thumbnails/HDarchive` folder. Content-hash filenames prevent duplicate copies while retaining older versions when a profile photo changes.
 - Removing an account from favorites never deletes its archived images. Archive downloads occur only when a favorite is opened in HD Viewer or explicitly added from the matrix; no account-wide background scan is introduced.
 
-## 1.2.0 (build 24)
+## 1.2.0 (build 26)
 
 - Önceki 256×256 WebP profil görselleri, yeni görsel doğrulandıktan sonra `.thumbnails/Archive` klasörüne değiştirilmeden arşivlenir. Arşiv, aynı hesabın her eski görselini ayrı dosya olarak tutar.
 - Uygulama içi açılış logosu ve yükleme animasyonu kaldırıldı; başlangıç hatası için kurtarma seçenekleri korundu.
