@@ -20,7 +20,7 @@
    if(!event.changedTouches||event.changedTouches.length!==1)return;
    clearTimeout(button._favoriteHold);button._favoriteHold=0;button._favoriteTriggered=false;
    const point=event.changedTouches[0];touch={id:point.identifier,x:point.clientX,y:point.clientY};
-   button._favoriteHold=setTimeout(()=>{if(touch&&button.isConnected)trigger();touch=null;},3000);
+   button._favoriteHold=setTimeout(()=>{if(touch&&button.isConnected)trigger();touch=null;},1000);
   };
   const moveTouch=event=>{
    if(!touch)return;
@@ -41,7 +41,7 @@
   button.onpointerdown=event=>{
    if(event.pointerType==='touch'||(event.button!==undefined&&event.button!==0)||event.isPrimary===false)return;
    clear();button._favoriteTriggered=false;active={button,pointerId:event.pointerId,x:event.clientX,y:event.clientY};
-   button._favoriteHold=setTimeout(()=>{if(!active||active.button!==button){clear();return;}active=null;trigger();},3000);
+   button._favoriteHold=setTimeout(()=>{if(!active||active.button!==button){clear();return;}active=null;trigger();},1000);
   };
   button.oncontextmenu=event=>event.preventDefault();
   button.classList.toggle('is-favorite',favoriteUsers.has(user));
