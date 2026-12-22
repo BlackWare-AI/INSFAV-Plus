@@ -5,6 +5,7 @@ import android.content.*;
 import android.os.*;
 import android.webkit.WebView;
 import android.view.MotionEvent;
+import android.view.InputDevice;
 import com.instagram.insfav.fetcher.FavoriteAccounts;
 import java.util.List;
 import java.io.*;
@@ -140,14 +141,20 @@ public final class UiDeviceChecks {
       if ("null".equals(matrixPoint.get()))
         throw new AssertionError("Matrix fixture avatar could not be mounted in the WebView");
       JSONArray point = new JSONArray(matrixPoint.get());
-      float density = web.getScale();
+      java.util.concurrent.atomic.AtomicReference<Float> webScale =
+          new java.util.concurrent.atomic.AtomicReference<>(1f);
+      instrumentation.runOnMainSync(() -> webScale.set(web.getScale()));
+      float density = c.getResources().getDisplayMetrics().density * webScale.get();
       float touchX = (float) point.getDouble(0) * density;
       float touchY = (float) point.getDouble(1) * density;
       long downTime = SystemClock.uptimeMillis();
       instrumentation.runOnMainSync(() -> {
         MotionEvent down = MotionEvent.obtain(
             downTime, downTime, MotionEvent.ACTION_DOWN, touchX, touchY, 0);
-        try { web.dispatchTouchEvent(down); } finally { down.recycle(); }
+        try {
+          down.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+          web.dispatchTouchEvent(down);
+        } finally { down.recycle(); }
       });
       Thread.sleep(3150);
       long favoriteDeadline = SystemClock.elapsedRealtime() + 2000;
@@ -164,7 +171,10 @@ public final class UiDeviceChecks {
       instrumentation.runOnMainSync(() -> {
         MotionEvent up = MotionEvent.obtain(
             downTime, upTime, MotionEvent.ACTION_UP, touchX, touchY, 0);
-        try { web.dispatchTouchEvent(up); } finally { up.recycle(); }
+        try {
+          up.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+          web.dispatchTouchEvent(up);
+        } finally { up.recycle(); }
       });
       if (!awaitWebBoolean(
           instrumentation, web, "document.getElementById('viewer').hidden", 2000))
