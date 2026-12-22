@@ -45,7 +45,7 @@ public final class UiDeviceChecks {
       }
       if (!ready.get()) throw new AssertionError("App bridge not ready");
 
-      // Exercise the actual WebView star -> Android bridge -> persistent favorites path.
+      // Exercise the actual WebView heart -> Android bridge -> persistent favorites path.
       instrumentation.runOnMainSync(
           () ->
               web.evaluateJavascript(
@@ -75,19 +75,25 @@ public final class UiDeviceChecks {
       instrumentation.runOnMainSync(
           () ->
               web.evaluateJavascript(
-                  "(()=>{const star=document.querySelector('#viewer-favorite svg'),filter=document.querySelector('#favorites-filter svg'),sample=document.createElement('span');document.body.append(sample);sample.style.color='var(--text)';const white=getComputedStyle(sample).color;sample.style.color='var(--danger)';const danger=getComputedStyle(sample).color;sample.remove();const rect=star.getBoundingClientRect(),caption=document.getElementById('viewer-caption').getBoundingClientRect();return [white,danger,getComputedStyle(star).fill,getComputedStyle(star).stroke,getComputedStyle(filter).fill,rect.width,rect.left+rect.width/2,innerWidth/2,caption.top-(rect.top+rect.height/2)]})()",
+                  "(()=>{const heart=document.querySelector('#viewer-favorite svg'),filter=document.querySelector('#favorites-filter svg'),sample=document.createElement('span');document.body.append(sample);sample.style.color='var(--text)';const white=getComputedStyle(sample).color;sample.style.color='var(--danger)';const danger=getComputedStyle(sample).color;sample.remove();const rect=heart.getBoundingClientRect(),caption=document.getElementById('viewer-caption').getBoundingClientRect(),style=getComputedStyle(heart),filterStyle=getComputedStyle(filter);return [white,danger,style.fill,style.stroke,filterStyle.fill,filterStyle.stroke,rect.width,rect.left+rect.width/2,innerWidth/2,caption.top-(rect.top+rect.height/2),parseFloat(style.strokeWidth),parseFloat(filterStyle.strokeWidth),heart.querySelector('path')?.getAttribute('d'),filter.querySelector('path')?.getAttribute('d')]})()",
                   value -> { palette.set(value); paletteReady.countDown(); }));
       if (!paletteReady.await(5, java.util.concurrent.TimeUnit.SECONDS))
         throw new AssertionError("Favorite star palette was not readable");
       JSONArray colors = new JSONArray(palette.get());
+      String heartPath = "M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21l7.78-7.55 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z";
       if (!"rgb(255, 255, 255)".equals(colors.getString(0))
           || !colors.getString(1).equals(colors.getString(2))
           || !colors.getString(1).equals(colors.getString(3))
           || !colors.getString(1).equals(colors.getString(4))
-          || colors.getDouble(5) != 30.0
-          || Math.abs(colors.getDouble(6) - colors.getDouble(7)) > 1.0
-          || colors.getDouble(8) < 80.0 || colors.getDouble(8) > 120.0)
-        throw new AssertionError("Favorite star does not match the shared Add/Delete palette: " + colors);
+          || !colors.getString(1).equals(colors.getString(5))
+          || colors.getDouble(6) != 40.0
+          || Math.abs(colors.getDouble(7) - colors.getDouble(8)) > 1.0
+          || colors.getDouble(9) < 120.0 || colors.getDouble(9) > 132.0
+          || Math.abs(colors.getDouble(10) - 1.8) > 0.05
+          || Math.abs(colors.getDouble(11) - 1.5) > 0.05
+          || !heartPath.equals(colors.getString(12))
+          || !heartPath.equals(colors.getString(13)))
+        throw new AssertionError("Favorite hearts do not match the shared Add/Delete palette, size, position and stroke: " + colors);
 
       instrumentation.runOnMainSync(
           () -> web.evaluateJavascript("document.getElementById('viewer-favorite').click()", null));
@@ -109,11 +115,11 @@ public final class UiDeviceChecks {
                   "(()=>{const star=document.querySelector('#viewer-favorite svg');return [getComputedStyle(star).fill,getComputedStyle(star).stroke]})()",
                   value -> { unselected.set(value); unselectedReady.countDown(); }));
       if (!unselectedReady.await(5, java.util.concurrent.TimeUnit.SECONDS))
-        throw new AssertionError("Unselected favorite star could not be checked");
+        throw new AssertionError("Unselected favorite heart could not be checked");
       JSONArray whiteOutline = new JSONArray(unselected.get());
       if (!"none".equals(whiteOutline.getString(0))
           || !"rgb(255, 255, 255)".equals(whiteOutline.getString(1)))
-        throw new AssertionError("Unselected favorite star is not a white outline");
+        throw new AssertionError("Unselected favorite heart is not a white outline");
       instrumentation.runOnMainSync(() -> web.evaluateJavascript("closeViewer()", null));
       if (!awaitWebBoolean(
           instrumentation, web, "document.getElementById('viewer').hidden", 3000))
@@ -141,7 +147,7 @@ public final class UiDeviceChecks {
               .put("sdk", Build.VERSION.SDK_INT)
               .put("nativeBridgeClipboardVerified", true).put("manualCookiePasteVerified", true).put("bulkDisableVerified",true)
               .put("favoriteNativeBridgeVerified", true).put("favoriteJsonExportVerified", true)
-              .put("favoriteStarPaletteVerified", true)
+              .put("favoriteHeartPaletteVerified", true)
               .put("copiedUsernames", 3)
               .put("folderNamesExcluded", true)
               .put("duplicatesRemoved", true)
