@@ -1,5 +1,5 @@
 name: INSFAV Plus publish
-# Publish the reviewed INSFAV Plus 1.2.1 / build 29 release after current-source CI succeeds.
+# Publish the reviewed INSFAV Plus 1.2.1 / build 30 release after current-source CI succeeds.
 on:
   push:
     branches: [main]
@@ -17,7 +17,7 @@ on:
         required: true
       code:
         description: VERSION_CODE (must exceed every earlier published APK)
-        default: '29'
+        default: '30'
         required: true
       artifact_commit:
         description: Optional commit containing an owner-signed APK and public metadata

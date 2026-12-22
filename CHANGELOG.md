@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 (build 30)
+
+- Reduced matrix avatar favorite long-press from three seconds to one second for touch, mouse and pen input.
+- Raised the inward red-heart confirmation into an isolated top layer above the avatar image so it remains visibly on top.
+- Added browser and Android emulator regression checks for the one-second threshold and heart/image stacking order.
+
 ## 1.2.1 (build 29)
 
 - Fixed matrix avatar long-press on Android WebView by handling native touch events directly; mouse and pen long-press support remains.
