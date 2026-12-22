@@ -31,7 +31,9 @@ const {chromium}=require('playwright');
   async function mode(columns){
    await settings();check(await page.locator('#view-choice').isVisible(),'View selector is directly visible without expanding a section');await page.locator('#view-choice').click();
    await page.getByRole('radio',{name:columns?'Matrix · '+columns+' columns':'List',exact:true}).click();
-   check(await page.evaluate(()=>commands.filter(c=>c.command==='view-mode').at(-1).columns)===columns,'One selection persists '+columns+' mode');
+   await page.waitForFunction(value=>window.commands.some(command=>command.command==='view-mode'&&command.columns===value),columns,{timeout:5000});
+   await page.locator('#dialog').waitFor({state:'hidden'});
+   check(await page.evaluate(value=>commands.filter(c=>c.command==='view-mode').at(-1).columns===value,columns),'One selection persists '+columns+' mode');
    await page.locator('#settings-back').click();await settle(page);
   }
   await page.locator('.folder-header').nth(1).click();await page.locator('.folder-header').first().click();
