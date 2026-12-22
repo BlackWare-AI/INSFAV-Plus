@@ -62,10 +62,10 @@
     "bundleSha256": "0ee53b9b817fc788221b65a6ba9eb01dd27a55e84960deed61fd928b6aaecec5"
   },
   "index.html": {
-    "sourceBytes": 16947,
-    "bundleBytes": 16947,
-    "sourceSha256": "12ec49d7138cfd0d20c95f2bc82bd48bd39d9a80e9531ddc2cd606dda1b6cbcb",
-    "bundleSha256": "12ec49d7138cfd0d20c95f2bc82bd48bd39d9a80e9531ddc2cd606dda1b6cbcb"
+    "sourceBytes": 17131,
+    "bundleBytes": 17131,
+    "sourceSha256": "97a0e31a5c0c311114294d36541a7bb1a4b5a48c5b47ef180f8b9cca3e0e54d2",
+    "bundleSha256": "97a0e31a5c0c311114294d36541a7bb1a4b5a48c5b47ef180f8b9cca3e0e54d2"
   },
   "inter-0.woff2": {
     "sourceBytes": 25088,
@@ -114,5 +114,17 @@
     "bundleBytes": 15165,
     "sourceSha256": "9599735730a89df08c64cba305abbaf880804d1f712665ff102c83e7d253dae5",
     "bundleSha256": "9599735730a89df08c64cba305abbaf880804d1f712665ff102c83e7d253dae5"
+  },
+  "matrix-favorite.css": {
+    "sourceBytes": 1729,
+    "bundleBytes": 1729,
+    "sourceSha256": "8297106fdb6f1ddda62ef20a8a87e2fe876acbc8232321c59da726b395631bd0",
+    "bundleSha256": "8297106fdb6f1ddda62ef20a8a87e2fe876acbc8232321c59da726b395631bd0"
+  },
+  "matrix-favorite.js": {
+    "sourceBytes": 2722,
+    "bundleBytes": 2722,
+    "sourceSha256": "c05f385439186f8b37402eaf5245f06f0539c31dc89a330cbbf9927170c6c51c",
+    "bundleSha256": "c05f385439186f8b37402eaf5245f06f0539c31dc89a330cbbf9927170c6c51c"
   }
 }

@@ -1,5 +1,5 @@
 name: INSFAV Plus publish
-# Publish the reviewed INSFAV Plus 1.2.1 / build 27 release after current-source CI succeeds.
+# Publish the reviewed INSFAV Plus 1.2.1 / build 28 release after current-source CI succeeds.
 on:
   push:
     branches: [main]
@@ -17,7 +17,7 @@ on:
         required: true
       code:
         description: VERSION_CODE (must exceed every earlier published APK)
-        default: '27'
+        default: '28'
         required: true
       artifact_commit:
         description: Optional commit containing an owner-signed APK and public metadata
@@ -57,7 +57,7 @@ jobs:
       - name: Check reviewed version
         env:
           EXPECTED_VERSION: ${{ inputs.version || '1.2.1' }}
-          EXPECTED_CODE: ${{ inputs.code || '27' }}
+          EXPECTED_CODE: ${{ inputs.code || '28' }}
         run: |
           python3 - <<'PY'
           import os,re
@@ -98,7 +98,7 @@ jobs:
         env:
           KIND: ${{ inputs.kind || 'release' }}
           VERSION: ${{ inputs.version || '1.2.1' }}
-          CODE: ${{ inputs.code || '27' }}
+          CODE: ${{ inputs.code || '28' }}
         run: |
           if [ "$KIND" = release ]; then
             python3 tools/verify-apk.py app/build/outputs/apk/release/app-release.apk --release --version "$VERSION" --code "$CODE" --output artifacts/apk.json
@@ -107,7 +107,7 @@ jobs:
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: INSFAV-Plus-${{ inputs.kind || 'release' }}-${{ inputs.version || '1.2.1' }}-${{ inputs.code || '27' }}
+          name: INSFAV-Plus-${{ inputs.kind || 'release' }}-${{ inputs.version || '1.2.1' }}-${{ inputs.code || '28' }}
           path: |
             app/build/outputs/apk/**/*.apk
             artifacts/apk.json
@@ -116,7 +116,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version || '1.2.1' }}
-          CODE: ${{ inputs.code || '27' }}
+          CODE: ${{ inputs.code || '28' }}
         run: python3 tools/publish-plus.py
       - name: Remove temporary signing file
         if: always()
@@ -134,7 +134,7 @@ jobs:
       ARTIFACT_COMMIT: ${{ inputs.artifact_commit }}
       VALIDATION_RUN: ${{ inputs.validation_run }}
       EXPECTED_VERSION: ${{ inputs.version || '1.2.1' }}
-      EXPECTED_CODE: ${{ inputs.code || '27' }}
+      EXPECTED_CODE: ${{ inputs.code || '28' }}
     steps:
       - uses: actions/checkout@v4
         with:

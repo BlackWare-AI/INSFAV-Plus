@@ -31,8 +31,10 @@ const {chromium}=require('playwright');
   async function mode(columns){
    await settings();check(await page.locator('#view-choice').isVisible(),'View selector is directly visible without expanding a section');await page.locator('#view-choice').click();
    await page.getByRole('radio',{name:columns?'Matrix · '+columns+' columns':'List',exact:true}).click();
-   check(await page.evaluate(()=>commands.filter(c=>c.command==='view-mode').at(-1).columns)===columns,'One selection persists '+columns+' mode');
-   await page.locator('#settings-back').click();await settle(page);
+   await page.waitForFunction(value=>window.commands.some(command=>command.command==='view-mode'&&command.columns===value),columns,{timeout:5000});
+   await page.locator('#dialog').waitFor({state:'hidden'});
+   check(await page.evaluate(value=>commands.filter(c=>c.command==='view-mode').at(-1).columns===value,columns),'One selection persists '+columns+' mode');
+   await page.locator('#settings-back').click();await page.locator('#settings').waitFor({state:'hidden'});await settle(page);
   }
   await page.locator('.folder-header').nth(1).click();await page.locator('.folder-header').first().click();
   const original=await page.locator('.account').first().evaluate(node=>({height:node.clientHeight,avatar:node.querySelector('.avatar').clientWidth,width:document.getElementById('list').clientWidth}));
@@ -58,15 +60,43 @@ const {chromium}=require('playwright');
    }
    if(columns===2){
     await page.setViewportSize({width:393,height:850});await page.evaluate(()=>scrollTo(0,0));await settle(page);
-    const avatar=page.locator('.matrix-account .avatar').first(),user=await avatar.getAttribute('aria-label');
+    const scrollEffects=await page.evaluate(()=>{
+     const button=[...document.querySelectorAll('.matrix-row .avatar')].find(el=>el._imageEntry);
+     if(!button)return null;
+     const entry=button._imageEntry,index=button._rowIndex,previous=entry.status,previousPump=pumpAvatars;
+     const inspect=(velocity,y)=>{
+      scrollVelocity=velocity;entry.status='pending';placeholder(button);
+      prioritizeAvatars(positions[index]-y);
+      const icon=button.querySelector('.person-placeholder'),style=icon?getComputedStyle(icon):null;
+      return {active:button.classList.contains('is-scroll-pending'),opacity:style?.opacity,filter:style?.filter};
+     };
+     try{
+      pumpAvatars=()=>{};
+      const down=inspect(1.5,innerHeight*.7),up=inspect(-1.5,innerHeight*.1),slow=inspect(.1,innerHeight*.7);
+      return {down,up,slow};
+     }finally{
+      scrollVelocity=0;entry.status=previous;pumpAvatars=previousPump;
+      if(previous==='ready'||previous==='loading')attachAvatar(button,entry);else placeholder(button);
+      prioritizeAvatars();
+     }
+    });
+    check(!!scrollEffects&&scrollEffects.down.active&&scrollEffects.up.active&&!scrollEffects.slow.active,'Only fast directional scrolling fades pending avatars in the entering direction');
+    check(scrollEffects.down.opacity==='0.1'&&scrollEffects.down.filter==='blur(1px)'&&scrollEffects.up.opacity==='0.1'&&scrollEffects.up.filter==='blur(1px)','Pending avatar placeholder uses the requested 10% opacity and subtle blur');
+    const avatar=page.locator('.matrix-account .avatar').first(),box=await avatar.boundingBox();
     const before=await page.evaluate(()=>commands.filter(c=>c.command==='open').length);
-    await avatar.dispatchEvent('pointerdown',{pointerType:'touch',pointerId:7,clientX:120,clientY:220});
-    await page.waitForTimeout(3100);
-    check(await page.evaluate(()=>commands.at(-1).command==='favorite-add-matrix'),'Three-second matrix avatar hold requests favorite and HD archive');
-    check(await avatar.evaluate(el=>el.classList.contains('favorite-confirm')),'Long-press favorite shows the red avatar confirmation animation');
-    await avatar.dispatchEvent('pointerup',{pointerType:'touch',pointerId:7,clientX:120,clientY:220});
-    await avatar.dispatchEvent('click');
-    check(await page.evaluate(n=>commands.filter(c=>c.command==='open').length===n,before),'Long-press does not also trigger the normal avatar action');
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    const cdp=await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2,id:1}]});
+    await page.waitForTimeout(3050);
+    check(await page.evaluate(()=>commands.at(-1).command==='favorite-add-matrix'),'A real three-second touch hold sends the matrix favorite/archive request');
+    const heart=await avatar.evaluate(el=>{const style=getComputedStyle(el,'::after');return {content:style.content,animation:style.animationName,fill:style.backgroundColor,mask:style.webkitMaskImage||style.maskImage};});
+    check(heart.content!=='none'&&heart.animation==='matrix-heart-in'&&heart.fill==='rgb(255, 68, 68)'&&heart.mask.includes('data:image/svg+xml'),'Long press animates a centered red heart inside the avatar');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    check(await avatar.evaluate(el=>{const style=getComputedStyle(el,'::after');return style.opacity==='1'&&style.animationName==='none';}),'Reduced-motion preference still shows a clear static heart confirmation');
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await page.waitForTimeout(60);
+    check(await page.evaluate(n=>commands.filter(c=>c.command==='open').length===n,before),'Long press never also triggers the normal avatar-open action');
    }
    await page.setViewportSize({width:320,height:640});
    await page.evaluate(()=>{document.documentElement.style.fontSize='32px';dispatchEvent(new Event('resize'));});await settle(page);
@@ -102,9 +132,13 @@ const {chromium}=require('playwright');
   check(await page.locator('#view-choice').evaluate(node=>{const r=node.getBoundingClientRect();return r.width>=48&&r.height>=48&&r.left>=0&&r.right<=innerWidth&&node.scrollWidth<=node.clientWidth;}),'Direct view box has a large touch target and no overflow at 320px / 200% text');
   await page.evaluate(()=>document.documentElement.style.fontSize='');await page.setViewportSize({width:393,height:850});await settle(page);
   await page.locator('#language-choice').click();await page.getByRole('radio',{name:'Türkçe',exact:true}).click();
+  await page.locator('#dialog').waitFor({state:'hidden'});
   await page.locator('#view-choice').click();
+  await page.getByRole('radio',{name:'Matris · 5 sütun',exact:true}).waitFor({state:'visible'});
   check(await page.getByRole('radio',{name:'Matris · 5 sütun',exact:true}).count()===1,'View options follow Turkish');
-  await page.getByRole('button',{name:'Kapat',exact:true}).click();await page.locator('#language-choice').click();await page.getByRole('radio',{name:'English',exact:true}).click();
+  await page.getByRole('button',{name:'Kapat',exact:true}).click();await page.locator('#dialog').waitFor({state:'hidden'});
+  await page.locator('#language-choice').click();await page.getByRole('radio',{name:'English',exact:true}).click();
+  await page.locator('#dialog').waitFor({state:'hidden'});
   check(await page.locator('html').getAttribute('lang')==='en','Upper-right language choice also applies English');
   check(errors.length===0,'No script errors: '+errors.join('; '));
   console.log('PASS '+checks+' matrix checks: 2/3/4/5 square columns, labels, settings persistence, folders/search/filter, viewer, original list and language toolbar');

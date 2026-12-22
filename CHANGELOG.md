@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1 (build 28)
+
+- Replaced the favorite stars with rounded heart icons while preserving the existing white/red states and stroke weights.
+- Enlarged the HD Viewer heart to 40px and moved it 20px upward.
+- Reworked matrix long-press handling for real touch events and added an inward-growing red heart confirmation, including reduced-motion support.
+- Added a lightweight 10%-opacity, 1px-blurred placeholder treatment only for pending avatars entering from the active fast-scroll direction; loaded images and normal-speed scrolling are unaffected.
+- Updated browser and matrix regression tests for heart geometry/colors, real touch long-press and directional placeholder behavior.
+
 ## 1.2.1 (build 27)
 
 - Added persistent favorite accounts, JSON backup/restore support, HD Viewer star and Favorites filter.

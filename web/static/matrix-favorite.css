@@ -1,0 +1,9 @@
+/* Favorite heart geometry, matrix feedback and transient directional placeholders. */
+.avatar{position:relative}
+.viewer-favorite{bottom:129px}
+.viewer-favorite svg{width:40px;height:40px}
+.avatar.favorite-confirm{animation:none}
+.avatar.favorite-confirm::after{content:"";position:absolute;left:50%;top:50%;width:44%;max-width:44px;aspect-ratio:1;z-index:3;pointer-events:none;background:var(--danger);opacity:0;transform:translate(-50%,-50%) scale(.12);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M20.84%204.61a5.5%205.5%200%200%200-7.78%200L12%205.67l-1.06-1.06a5.5%205.5%200%200%200-7.78%207.78l1.06%201.06L12%2021l7.78-7.55%201.06-1.06a5.5%205.5%200%200%200%200-7.78Z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M20.84%204.61a5.5%205.5%200%200%200-7.78%200L12%205.67l-1.06-1.06a5.5%205.5%200%200%200-7.78%207.78l1.06%201.06L12%2021l7.78-7.55%201.06-1.06a5.5%205.5%200%200%200%200-7.78Z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;animation:matrix-heart-in 850ms cubic-bezier(.2,0,0,1) both}
+@keyframes matrix-heart-in{0%{opacity:0;transform:translate(-50%,-50%) scale(.12)}18%{opacity:1;transform:translate(-50%,-50%) scale(.84)}52%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.18)}}
+.avatar.is-scroll-pending .person-placeholder{opacity:.1;filter:blur(1px)}
+@media(prefers-reduced-motion:reduce){.avatar.favorite-confirm::after{animation:none!important;opacity:1;transform:translate(-50%,-50%) scale(.95)}}
