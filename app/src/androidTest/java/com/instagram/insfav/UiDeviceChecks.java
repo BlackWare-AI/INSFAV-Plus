@@ -7,6 +7,7 @@ import android.webkit.WebView;
 import android.view.MotionEvent;
 import android.view.InputDevice;
 import com.instagram.insfav.fetcher.FavoriteAccounts;
+import com.instagram.insfav.fetcher.Fetcher;
 import java.util.List;
 import java.io.*;
 import java.lang.reflect.Field;
