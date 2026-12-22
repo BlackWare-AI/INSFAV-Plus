@@ -34,7 +34,7 @@ const {chromium}=require('playwright');
    await page.waitForFunction(value=>window.commands.some(command=>command.command==='view-mode'&&command.columns===value),columns,{timeout:5000});
    await page.locator('#dialog').waitFor({state:'hidden'});
    check(await page.evaluate(value=>commands.filter(c=>c.command==='view-mode').at(-1).columns===value,columns),'One selection persists '+columns+' mode');
-   await page.locator('#settings-back').click();await settle(page);
+   await page.locator('#settings-back').click();await page.locator('#settings').waitFor({state:'hidden'});await settle(page);
   }
   await page.locator('.folder-header').nth(1).click();await page.locator('.folder-header').first().click();
   const original=await page.locator('.account').first().evaluate(node=>({height:node.clientHeight,avatar:node.querySelector('.avatar').clientWidth,width:document.getElementById('list').clientWidth}));
