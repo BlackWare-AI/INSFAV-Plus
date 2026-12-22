@@ -206,6 +206,9 @@ public final class UiDeviceChecks {
           instrumentation, web, "document.getElementById('viewer').hidden", 2000))
         throw new AssertionError("Matrix long-press also opened the HD Viewer");
 
+      // The favorite action starts an HD request in production. Release that test request
+      // before running the unrelated manual-cookie clipboard fixture.
+      Fetcher.closeViewer();
       instrumentation.runOnMainSync(
           () -> web.evaluateJavascript("request('copy-missing-users')", null));
       java.util.concurrent.atomic.AtomicReference<String> actual =
