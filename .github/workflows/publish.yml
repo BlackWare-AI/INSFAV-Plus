@@ -57,7 +57,7 @@ jobs:
       - name: Check reviewed version
         env:
           EXPECTED_VERSION: ${{ inputs.version || '1.2.1' }}
-          EXPECTED_CODE: ${{ inputs.code || '29' }}
+          EXPECTED_CODE: ${{ inputs.code || '30' }}
         run: |
           python3 - <<'PY'
           import os,re
@@ -98,7 +98,7 @@ jobs:
         env:
           KIND: ${{ inputs.kind || 'release' }}
           VERSION: ${{ inputs.version || '1.2.1' }}
-          CODE: ${{ inputs.code || '29' }}
+          CODE: ${{ inputs.code || '30' }}
         run: |
           if [ "$KIND" = release ]; then
             python3 tools/verify-apk.py app/build/outputs/apk/release/app-release.apk --release --version "$VERSION" --code "$CODE" --output artifacts/apk.json
@@ -107,7 +107,7 @@ jobs:
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: INSFAV-Plus-${{ inputs.kind || 'release' }}-${{ inputs.version || '1.2.1' }}-${{ inputs.code || '29' }}
+          name: INSFAV-Plus-${{ inputs.kind || 'release' }}-${{ inputs.version || '1.2.1' }}-${{ inputs.code || '30' }}
           path: |
             app/build/outputs/apk/**/*.apk
             artifacts/apk.json
@@ -116,7 +116,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version || '1.2.1' }}
-          CODE: ${{ inputs.code || '29' }}
+          CODE: ${{ inputs.code || '30' }}
         run: python3 tools/publish-plus.py
       - name: Remove temporary signing file
         if: always()
@@ -134,7 +134,7 @@ jobs:
       ARTIFACT_COMMIT: ${{ inputs.artifact_commit }}
       VALIDATION_RUN: ${{ inputs.validation_run }}
       EXPECTED_VERSION: ${{ inputs.version || '1.2.1' }}
-      EXPECTED_CODE: ${{ inputs.code || '29' }}
+      EXPECTED_CODE: ${{ inputs.code || '30' }}
     steps:
       - uses: actions/checkout@v4
         with:
