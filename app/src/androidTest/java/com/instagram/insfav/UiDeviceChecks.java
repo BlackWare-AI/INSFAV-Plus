@@ -4,7 +4,10 @@ import android.app.*;
 import android.content.*;
 import android.os.*;
 import android.webkit.WebView;
+import android.view.MotionEvent;
+import android.view.InputDevice;
 import com.instagram.insfav.fetcher.FavoriteAccounts;
+import com.instagram.insfav.fetcher.Fetcher;
 import java.util.List;
 import java.io.*;
 import java.lang.reflect.Field;
@@ -124,6 +127,89 @@ public final class UiDeviceChecks {
       if (!awaitWebBoolean(
           instrumentation, web, "document.getElementById('viewer').hidden", 3000))
         throw new AssertionError("HD Viewer did not close after device favorite smoke test");
+
+      // Exercise a system-injected touchscreen gesture through the actual Android WebView pipeline.
+      java.util.concurrent.atomic.AtomicReference<String> matrixPoint =
+          new java.util.concurrent.atomic.AtomicReference<>("null");
+      long matrixDeadline = SystemClock.elapsedRealtime() + 5000;
+      while ("null".equals(matrixPoint.get()) && SystemClock.elapsedRealtime() < matrixDeadline) {
+        instrumentation.runOnMainSync(
+            () -> web.evaluateJavascript(
+                "(()=>{opened.add(0);applyViewMode(2);const avatar=[...document.querySelectorAll('.matrix-row .avatar')].find(node=>node.dataset.user==='fixture_one');if(!avatar)return null;const rect=avatar.getBoundingClientRect();return [rect.left+rect.width/2,rect.top+rect.height/2,innerWidth,innerHeight,typeof avatar.ontouchstart]})()",
+                value -> matrixPoint.set(value)));
+        if ("null".equals(matrixPoint.get())) Thread.sleep(100);
+      }
+      if ("null".equals(matrixPoint.get()))
+        throw new AssertionError("Matrix fixture avatar could not be mounted in the WebView");
+      JSONArray point = new JSONArray(matrixPoint.get());
+      if (!"function".equals(point.getString(4)))
+        throw new AssertionError("Matrix avatar did not register its native touchstart handler");
+      java.util.concurrent.atomic.AtomicReference<int[]> webGeometry =
+          new java.util.concurrent.atomic.AtomicReference<>(new int[4]);
+      instrumentation.runOnMainSync(() -> {
+        int[] location = new int[2];
+        web.getLocationOnScreen(location);
+        webGeometry.set(new int[] {location[0], location[1], web.getWidth(), web.getHeight()});
+      });
+      int[] geometry = webGeometry.get();
+      float cssToScreen = (float) geometry[2] / (float) point.getDouble(2);
+      float touchX = geometry[0] + (float) point.getDouble(0) * cssToScreen;
+      float touchY = geometry[1] + (float) point.getDouble(1) * cssToScreen;
+      if (touchX < geometry[0] || touchX >= geometry[0] + geometry[2]
+          || touchY < geometry[1] || touchY >= geometry[1] + geometry[3])
+        throw new AssertionError(
+            "Matrix touch point is outside the WebView: point=" + point
+                + ", geometry=" + java.util.Arrays.toString(geometry)
+                + ", cssToScreen=" + cssToScreen);
+      instrumentation.runOnMainSync(
+          () -> web.evaluateJavascript(
+              "(()=>{window.__matrixTouchProbe={starts:0,targetAvatar:false};document.addEventListener('touchstart',event=>{window.__matrixTouchProbe.starts++;window.__matrixTouchProbe.targetAvatar=!!event.target.closest('.matrix-row .avatar')},true)})()",
+              null));
+      long downTime = SystemClock.uptimeMillis();
+      MotionEvent down = MotionEvent.obtain(
+          downTime, downTime, MotionEvent.ACTION_DOWN, touchX, touchY, 0);
+      boolean downInjected;
+      try {
+        down.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+        downInjected = instrumentation.getUiAutomation().injectInputEvent(down, true);
+      } finally { down.recycle(); }
+      if (!downInjected)
+        throw new AssertionError("Android rejected the matrix avatar ACTION_DOWN event");
+      if (!awaitWebBoolean(
+          instrumentation, web, "window.__matrixTouchProbe.starts>0", 1500))
+        throw new AssertionError(
+            "Android touch did not reach WebView: point=" + point
+                + ", geometry=" + java.util.Arrays.toString(geometry)
+                + ", cssToScreen=" + cssToScreen);
+      if (!awaitWebBoolean(
+          instrumentation, web, "window.__matrixTouchProbe.targetAvatar===true", 1000))
+        throw new AssertionError("Android touch reached WebView but missed the matrix avatar");
+      Thread.sleep(3150);
+      long favoriteDeadline = SystemClock.elapsedRealtime() + 2000;
+      while (!FavoriteAccounts.contains(c, "fixture_one")
+          && SystemClock.elapsedRealtime() < favoriteDeadline) Thread.sleep(50);
+      if (!FavoriteAccounts.contains(c, "fixture_one"))
+        throw new AssertionError("A three-second Android WebView touch did not persist the matrix favorite");
+      if (!awaitWebBoolean(
+          instrumentation, web,
+          "document.querySelector('.matrix-row .avatar[data-user=\\\"fixture_one\\\"]').classList.contains('favorite-confirm')",
+          1000))
+        throw new AssertionError("Android matrix long-press did not show the inward heart confirmation");
+      long upTime = SystemClock.uptimeMillis();
+      MotionEvent up = MotionEvent.obtain(
+          downTime, upTime, MotionEvent.ACTION_UP, touchX, touchY, 0);
+      try {
+        up.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+        if (!instrumentation.getUiAutomation().injectInputEvent(up, true))
+          throw new AssertionError("Android rejected the matrix avatar ACTION_UP event");
+      } finally { up.recycle(); }
+      if (!awaitWebBoolean(
+          instrumentation, web, "document.getElementById('viewer').hidden", 2000))
+        throw new AssertionError("Matrix long-press also opened the HD Viewer");
+
+      // The favorite action starts an HD request in production. Release that test request
+      // before running the unrelated manual-cookie clipboard fixture.
+      Fetcher.closeViewer();
       instrumentation.runOnMainSync(
           () -> web.evaluateJavascript("request('copy-missing-users')", null));
       java.util.concurrent.atomic.AtomicReference<String> actual =
@@ -148,6 +234,7 @@ public final class UiDeviceChecks {
               .put("nativeBridgeClipboardVerified", true).put("manualCookiePasteVerified", true).put("bulkDisableVerified",true)
               .put("favoriteNativeBridgeVerified", true).put("favoriteJsonExportVerified", true)
               .put("favoriteHeartPaletteVerified", true)
+              .put("matrixFavoriteAndroidTouchVerified", true)
               .put("copiedUsernames", 3)
               .put("folderNamesExcluded", true)
               .put("duplicatesRemoved", true)

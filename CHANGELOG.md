@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 (build 29)
+
+- Fixed matrix avatar long-press on Android WebView by handling native touch events directly; mouse and pen long-press support remains.
+- Preserved normal avatar tap-to-open behavior while preventing the post-hold click from opening the HD Viewer.
+- Added Android emulator instrumentation that holds a real WebView touch for three seconds and verifies native favorite persistence and the inward red-heart confirmation.
+
 ## 1.2.1 (build 28)
 
 - Replaced the favorite stars with rounded heart icons while preserving the existing white/red states and stroke weights.
