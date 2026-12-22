@@ -43,6 +43,6 @@ final class CookiePasteDeviceCheck {
     private static void await(Instrumentation host,WebView web,String expression)throws Exception {
         AtomicBoolean done=new AtomicBoolean();long deadline=SystemClock.elapsedRealtime()+20000;
         while(!done.get()&&SystemClock.elapsedRealtime()<deadline){host.runOnMainSync(()->web.evaluateJavascript(expression,value->done.set("true".equals(value))));Thread.sleep(100);}
-        if(!done.get())throw new AssertionError("Foreground cookie paste/save fixture timed out");
+        if(!done.get()){AtomicBoolean windowFocus=new AtomicBoolean();host.runOnMainSync(()->windowFocus.set(web.hasWindowFocus()));throw new AssertionError("Foreground cookie paste/save fixture timed out; windowFocus="+windowFocus.get());}
     }
 }
