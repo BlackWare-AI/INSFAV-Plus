@@ -4,6 +4,7 @@ import android.app.*;
 import android.content.*;
 import android.os.*;
 import android.webkit.WebView;
+import android.view.MotionEvent;
 import com.instagram.insfav.fetcher.FavoriteAccounts;
 import java.util.List;
 import java.io.*;
@@ -124,6 +125,51 @@ public final class UiDeviceChecks {
       if (!awaitWebBoolean(
           instrumentation, web, "document.getElementById('viewer').hidden", 3000))
         throw new AssertionError("HD Viewer did not close after device favorite smoke test");
+
+      // Exercise a physical Android MotionEvent through the production WebView touch pipeline.
+      java.util.concurrent.atomic.AtomicReference<String> matrixPoint =
+          new java.util.concurrent.atomic.AtomicReference<>("null");
+      long matrixDeadline = SystemClock.elapsedRealtime() + 5000;
+      while ("null".equals(matrixPoint.get()) && SystemClock.elapsedRealtime() < matrixDeadline) {
+        instrumentation.runOnMainSync(
+            () -> web.evaluateJavascript(
+                "(()=>{opened.add(0);applyViewMode(2);const avatar=[...document.querySelectorAll('.matrix-row .avatar')].find(node=>node.dataset.user==='fixture_one');if(!avatar)return null;const rect=avatar.getBoundingClientRect();return [rect.left+rect.width/2,rect.top+rect.height/2]})()",
+                value -> matrixPoint.set(value)));
+        if ("null".equals(matrixPoint.get())) Thread.sleep(100);
+      }
+      if ("null".equals(matrixPoint.get()))
+        throw new AssertionError("Matrix fixture avatar could not be mounted in the WebView");
+      JSONArray point = new JSONArray(matrixPoint.get());
+      float density = web.getScale();
+      float touchX = (float) point.getDouble(0) * density;
+      float touchY = (float) point.getDouble(1) * density;
+      long downTime = SystemClock.uptimeMillis();
+      instrumentation.runOnMainSync(() -> {
+        MotionEvent down = MotionEvent.obtain(
+            downTime, downTime, MotionEvent.ACTION_DOWN, touchX, touchY, 0);
+        try { web.dispatchTouchEvent(down); } finally { down.recycle(); }
+      });
+      Thread.sleep(3150);
+      long favoriteDeadline = SystemClock.elapsedRealtime() + 2000;
+      while (!FavoriteAccounts.contains(c, "fixture_one")
+          && SystemClock.elapsedRealtime() < favoriteDeadline) Thread.sleep(50);
+      if (!FavoriteAccounts.contains(c, "fixture_one"))
+        throw new AssertionError("A three-second Android WebView touch did not persist the matrix favorite");
+      if (!awaitWebBoolean(
+          instrumentation, web,
+          "document.querySelector('.matrix-row .avatar[data-user=\\\"fixture_one\\\"]').classList.contains('favorite-confirm')",
+          1000))
+        throw new AssertionError("Android matrix long-press did not show the inward heart confirmation");
+      long upTime = SystemClock.uptimeMillis();
+      instrumentation.runOnMainSync(() -> {
+        MotionEvent up = MotionEvent.obtain(
+            downTime, upTime, MotionEvent.ACTION_UP, touchX, touchY, 0);
+        try { web.dispatchTouchEvent(up); } finally { up.recycle(); }
+      });
+      if (!awaitWebBoolean(
+          instrumentation, web, "document.getElementById('viewer').hidden", 2000))
+        throw new AssertionError("Matrix long-press also opened the HD Viewer");
+
       instrumentation.runOnMainSync(
           () -> web.evaluateJavascript("request('copy-missing-users')", null));
       java.util.concurrent.atomic.AtomicReference<String> actual =
@@ -147,7 +193,7 @@ public final class UiDeviceChecks {
               .put("sdk", Build.VERSION.SDK_INT)
               .put("nativeBridgeClipboardVerified", true).put("manualCookiePasteVerified", true).put("bulkDisableVerified",true)
               .put("favoriteNativeBridgeVerified", true).put("favoriteJsonExportVerified", true)
-              .put("favoriteHeartPaletteVerified", true)
+              .put("favoriteHeartPaletteVerified", true)\n              .put("matrixFavoriteAndroidTouchVerified", true)
               .put("copiedUsernames", 3)
               .put("folderNamesExcluded", true)
               .put("duplicatesRemoved", true)
