@@ -184,12 +184,15 @@ public final class UiDeviceChecks {
       if (!awaitWebBoolean(
           instrumentation, web, "window.__matrixTouchProbe.targetAvatar===true", 1000))
         throw new AssertionError("Android touch reached WebView but missed the matrix avatar");
-      Thread.sleep(3150);
+      Thread.sleep(850);
+      if (FavoriteAccounts.contains(c, "fixture_one"))
+        throw new AssertionError("Matrix favorite triggered before the one-second hold threshold");
+      Thread.sleep(350);
       long favoriteDeadline = SystemClock.elapsedRealtime() + 2000;
       while (!FavoriteAccounts.contains(c, "fixture_one")
           && SystemClock.elapsedRealtime() < favoriteDeadline) Thread.sleep(50);
       if (!FavoriteAccounts.contains(c, "fixture_one"))
-        throw new AssertionError("A three-second Android WebView touch did not persist the matrix favorite");
+        throw new AssertionError("A one-second Android WebView touch did not persist the matrix favorite");
       if (!awaitWebBoolean(
           instrumentation, web,
           "document.querySelector('.matrix-row .avatar[data-user=\\\"fixture_one\\\"]').classList.contains('favorite-confirm')",
@@ -234,7 +237,7 @@ public final class UiDeviceChecks {
               .put("nativeBridgeClipboardVerified", true).put("manualCookiePasteVerified", true).put("bulkDisableVerified",true)
               .put("favoriteNativeBridgeVerified", true).put("favoriteJsonExportVerified", true)
               .put("favoriteHeartPaletteVerified", true)
-              .put("matrixFavoriteAndroidTouchVerified", true)
+              .put("matrixFavoriteOneSecondTouchVerified", true)
               .put("copiedUsernames", 3)
               .put("folderNamesExcluded", true)
               .put("duplicatesRemoved", true)
