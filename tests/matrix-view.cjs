@@ -83,6 +83,7 @@ const {chromium}=require('playwright');
     check(!!scrollEffects&&scrollEffects.down.active&&scrollEffects.up.active&&!scrollEffects.slow.active,'Only fast directional scrolling fades pending avatars in the entering direction');
     check(scrollEffects.down.opacity==='0.1'&&scrollEffects.down.filter==='blur(1px)'&&scrollEffects.up.opacity==='0.1'&&scrollEffects.up.filter==='blur(1px)','Pending avatar placeholder uses the requested 10% opacity and subtle blur');
     const avatar=page.locator('.matrix-account .avatar').first(),box=await avatar.boundingBox();
+    check(await avatar.evaluate(el=>typeof el.ontouchstart==='function'&&typeof el.ontouchend==='function'),'Matrix avatar registers native touch long-press handlers');
     const before=await page.evaluate(()=>commands.filter(c=>c.command==='open').length);
     await page.emulateMedia({reducedMotion:'no-preference'});
     const cdp=await page.context().newCDPSession(page);
