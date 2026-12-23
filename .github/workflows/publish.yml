@@ -3,7 +3,7 @@ name: INSFAV Plus publish
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/publish.yml', 'version.properties']
+    paths: ['.github/workflows/publish.yml', 'version.properties', 'tools/web-bundle.json']
   workflow_dispatch:
     inputs:
       kind:
