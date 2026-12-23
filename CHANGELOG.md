@@ -5,6 +5,7 @@
 - Reduced matrix avatar favorite long-press from three seconds to one second for touch, mouse and pen input.
 - Raised the inward red-heart confirmation into an isolated top layer above the avatar image so it remains visibly on top.
 - Added browser and Android emulator regression checks for the one-second threshold and heart/image stacking order.
+- Added a visible multi-outline heart ripple that contracts inward above the matrix avatar before the filled red heart appears.
 
 ## 1.2.1 (build 29)
 
