@@ -116,10 +116,10 @@
     "bundleSha256": "9599735730a89df08c64cba305abbaf880804d1f712665ff102c83e7d253dae5"
   },
   "matrix-favorite.css": {
-    "sourceBytes": 3560,
-    "bundleBytes": 3560,
-    "sourceSha256": "fdbed4d64323c602ee5639486e0e26ab3a57ee2cba1ea8a92156ff76c33fde83",
-    "bundleSha256": "fdbed4d64323c602ee5639486e0e26ab3a57ee2cba1ea8a92156ff76c33fde83"
+    "sourceBytes": 3564,
+    "bundleBytes": 3564,
+    "sourceSha256": "74440aaed0b468c9d1ae8a5597ec17050512c9035b09d3477ec8b5e315cc9973",
+    "bundleSha256": "74440aaed0b468c9d1ae8a5597ec17050512c9035b09d3477ec8b5e315cc9973"
   },
   "matrix-favorite.js": {
     "sourceBytes": 3845,
