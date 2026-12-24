@@ -567,6 +567,7 @@ public final class MainActivity extends Activity {
                           .put("language", UiLanguage.choice(MainActivity.this))
                           .put("columns", UiLayout.choice(MainActivity.this))
                           .put("folderColumns", UiLayout.folderChoice(MainActivity.this))
+                          .put("scrollStyle", UiLayout.scrollStyleChoice(MainActivity.this))
                           .put("raw", store.original())
                           .put("favoriteUsers", new JSONArray(FavoriteAccounts.list(MainActivity.this)))
                           .put("app", appInfo())
@@ -592,6 +593,10 @@ public final class MainActivity extends Activity {
                   case "folder-view-mode":
                     UiLayout.saveFolder(MainActivity.this, input.getInt("columns"));
                     send("folder-view-mode", new JSONObject().put("folderColumns", UiLayout.folderChoice(MainActivity.this)));
+                    break;
+                  case "scroll-style":
+                    UiLayout.saveScrollStyle(MainActivity.this, input.getInt("style"));
+                    send("scroll-style", new JSONObject().put("style", UiLayout.scrollStyleChoice(MainActivity.this)));
                     break;
                   case "status":
                     send("status", imageSnapshot(false));
