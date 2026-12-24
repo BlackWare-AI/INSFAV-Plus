@@ -44,13 +44,18 @@ public final class PoolInstrumentation extends Instrumentation {
       JSONArray matrix = new JSONArray();
       for (int[] configuration : new int[][] {{1, 1}, {2, 1}, {5, 1}, {10, 1}, {30, 1}, {5, 25}}) {
         int requested = configuration[0], delay = configuration[1];
+        int excludedMinute =
+            (java.time.LocalTime.now().getHour() * 60
+                    + java.time.LocalTime.now().getMinute()
+                    + 60)
+                % 1440;
         SessionState.prefs(c)
             .edit()
             .clear()
             .putInt("minimum", delay)
             .putInt("maximum", delay)
-            .putInt("startMinute", 0)
-            .putInt("endMinute", 1439)
+            .putInt("startMinute", (excludedMinute + 1) % 1440)
+            .putInt("endMinute", excludedMinute)
             .putInt("concurrentWebViews", requested)
             .commit();
         ConcurrentHashMap<String, Long> navStarts = new ConcurrentHashMap<>(),
@@ -258,13 +263,18 @@ public final class PoolInstrumentation extends Instrumentation {
                     written.add(u);
                   }
                 }));
+    int excludedMinute =
+        (java.time.LocalTime.now().getHour() * 60
+                + java.time.LocalTime.now().getMinute()
+                + 60)
+            % 1440;
     SessionState.prefs(c)
         .edit()
         .clear()
         .putInt("minimum", 1)
         .putInt("maximum", 1)
-        .putInt("startMinute", 0)
-        .putInt("endMinute", 1439)
+        .putInt("startMinute", (excludedMinute + 1) % 1440)
+        .putInt("endMinute", excludedMinute)
         .putInt("concurrentWebViews", 2)
         .putBoolean("background", true)
         .putBoolean("armed", true)
