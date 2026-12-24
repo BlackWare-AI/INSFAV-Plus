@@ -1,6 +1,6 @@
 html.insfav-scroll-style{scrollbar-width:none}
 html.insfav-scroll-style::-webkit-scrollbar{display:none}
-html.insfav-scroll-style #main-scroll{top:12px;right:4px;left:auto;width:26px;gap:8px;transition:opacity 160ms ease}
+html.insfav-scroll-style #main-scroll{top:12px;right:var(--scroll-edge);left:auto;width:26px;gap:8px;transition:opacity 160ms ease}
 html.insfav-scroll-style #main-scroll.idle{opacity:0}
 html.insfav-scroll-style #main-scroll.idle button{pointer-events:auto;transform:translateX(8px)}
 html.insfav-scroll-style #main-scroll.idle #scroll-thumb{pointer-events:auto;transform:none}
