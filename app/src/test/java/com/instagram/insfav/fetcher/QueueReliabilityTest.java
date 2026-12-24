@@ -49,13 +49,20 @@ public class QueueReliabilityTest {
     QueueControl.requested = false;
     QueueControl.lock.set(false);
     QueueControl.memoryPressure = false;
+    // The exclusive 23:59 end boundary made these fixtures fail during that CI minute.
+    int excludedMinute =
+        (java.time.LocalTime.now().getHour() * 60
+                + java.time.LocalTime.now().getMinute()
+                + 60)
+            % 1440;
+    int startMinute = (excludedMinute + 1) % 1440;
     SessionState.prefs(c)
         .edit()
         .clear()
         .putInt("minimum", 1)
         .putInt("maximum", 1)
-        .putInt("startMinute", 0)
-        .putInt("endMinute", 1439)
+        .putInt("startMinute", startMinute)
+        .putInt("endMinute", excludedMinute)
         .putString("tree", tree.toString())
         .putString("directoryId", "root/.thumbnails")
         .commit();
