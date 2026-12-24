@@ -1,0 +1,20 @@
+html.insfav-scroll-style{scrollbar-width:none}
+html.insfav-scroll-style::-webkit-scrollbar{display:none}
+html.insfav-scroll-style #main-scroll{top:12px;right:4px;left:auto;width:26px;gap:8px;transition:opacity 160ms ease}
+html.insfav-scroll-style #main-scroll.idle{opacity:0}
+html.insfav-scroll-style #main-scroll.idle button{pointer-events:auto;transform:translateX(8px)}
+html.insfav-scroll-style #main-scroll.idle #scroll-thumb{pointer-events:auto;transform:none}
+html.insfav-scroll-style #main-scroll button{width:26px;min-width:26px;min-height:34px;height:34px;padding:0;border:0;border-radius:18px;background:transparent;color:#aaa;display:flex;align-items:center;justify-content:center;transform:none}
+html.insfav-scroll-style #main-scroll svg{width:16px;height:16px;stroke-width:1.5}
+html.insfav-scroll-style #scroll-track{position:relative;flex:1;width:26px;min-height:56px;margin-top:0}
+html.insfav-scroll-style #scroll-track:before{content:"";position:absolute;top:0;bottom:0;left:18px;width:1px;background:#111}
+html.insfav-scroll-style #scroll-thumb{position:absolute;left:11px;width:15px;min-height:42px;display:block;border-radius:18px;cursor:grab;transition:none}
+html.insfav-scroll-style #scroll-thumb:before{content:"";position:absolute;inset:0 1px;border:1px solid #111;border-radius:18px;background:#555;transition:background-color 120ms,box-shadow 120ms}
+html.insfav-scroll-style #scroll-thumb>span#scroll-grip{position:absolute;right:100%;top:50%!important;transform:translateY(-50%);display:block;width:15px!important;height:34px!important;border:1px solid #222;border-radius:10px 0 0 10px;background:rgba(51,51,51,.87);pointer-events:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html.insfav-scroll-style #scroll-grip:after{content:"";position:absolute;inset:9px 5px;border-left:1px solid #aaa;border-right:1px solid #aaa}
+html.insfav-scroll-style #scroll-thumb.dragging{box-shadow:none}
+html.insfav-scroll-style #scroll-thumb.dragging:before{background:#aaa;box-shadow:0 0 8px rgba(170,170,170,.55)}
+html.insfav-scroll-style #scroll-thumb.dragging #scroll-grip{box-shadow:0 0 8px rgba(170,170,170,.55)}
+html.insfav-scroll-style #scroll-thumb:focus-visible{outline:0}
+html.insfav-scroll-style #scroll-thumb:focus-visible:before{border-color:#aaa}
+html.insfav-scroll-style #scroll-style-settings{margin:0 0 20px}
