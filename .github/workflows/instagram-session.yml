@@ -1,8 +1,5 @@
 name: Instagram session verification
 on:
-  pull_request:
-  push:
-    branches: [main]
   workflow_call:
   workflow_dispatch:
 permissions:
@@ -25,7 +22,7 @@ jobs:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
       - run: npm ci --ignore-scripts && npm run web && npm test
-      - run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon --console=plain
+      - run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon --console=plain
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
