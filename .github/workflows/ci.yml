@@ -2,6 +2,8 @@ name: INSFAV Plus checks
 on:
   push:
     branches: [main]
+    # Release-only metadata changes are validated by publish.yml's reusable CI job.
+    paths-ignore: ['.github/workflows/publish.yml', 'version.properties', 'tools/web-bundle.json']
   pull_request:
   workflow_call:
 permissions:
