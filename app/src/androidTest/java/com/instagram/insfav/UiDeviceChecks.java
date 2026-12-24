@@ -184,7 +184,9 @@ public final class UiDeviceChecks {
       if (!awaitWebBoolean(
           instrumentation, web, "window.__matrixTouchProbe.targetAvatar===true", 1000))
         throw new AssertionError("Android touch reached WebView but missed the matrix avatar");
-      Thread.sleep(850);
+      // Measure the early-release checkpoint from ACTION_DOWN, not from the later
+      // JavaScript acknowledgement; otherwise instrumentation latency can cross 1s.
+      while (SystemClock.uptimeMillis() < downTime + 800) Thread.sleep(10);
       if (FavoriteAccounts.contains(c, "fixture_one"))
         throw new AssertionError("Matrix favorite triggered before the one-second hold threshold");
       Thread.sleep(350);
