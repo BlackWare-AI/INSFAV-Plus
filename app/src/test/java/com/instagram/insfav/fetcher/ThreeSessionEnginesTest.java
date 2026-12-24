@@ -14,7 +14,13 @@ import org.robolectric.annotation.Config;
 @RunWith(RobolectricTestRunner.class) @Config(sdk=28,manifest=Config.NONE)
 public class ThreeSessionEnginesTest {
     Context c; File file;
-    @Before public void setup(){c=RuntimeEnvironment.getApplication();SessionState.prefs(c).edit().clear().putInt("startMinute",0).putInt("endMinute",1439).putInt("minimum",1).putInt("maximum",1).commit();QueueControl.lock.set(false);CookieManager.getInstance().removeAllCookies(null);file=new File(c.getApplicationInfo().dataDir,"app_webview/Default/Cookies");file.getParentFile().mkdirs();SQLiteDatabase.deleteDatabase(file);}
+    @Before public void setup(){
+        c=RuntimeEnvironment.getApplication();
+        int excludedMinute=(java.time.LocalTime.now().getHour()*60+java.time.LocalTime.now().getMinute()+60)%1440;
+        SessionState.prefs(c).edit().clear().putInt("startMinute",(excludedMinute+1)%1440).putInt("endMinute",excludedMinute).putInt("minimum",1).putInt("maximum",1).commit();
+        QueueControl.lock.set(false);CookieManager.getInstance().removeAllCookies(null);
+        file=new File(c.getApplicationInfo().dataDir,"app_webview/Default/Cookies");file.getParentFile().mkdirs();SQLiteDatabase.deleteDatabase(file);
+    }
     @After public void cleanup(){SQLiteDatabase.deleteDatabase(file);QueueControl.lock.set(false);}
     @Test public void removedHttpChoiceMigratesToLegacyWithoutErasingSession() {
         assertEquals("legacy",InstagramSession.engine(c));
