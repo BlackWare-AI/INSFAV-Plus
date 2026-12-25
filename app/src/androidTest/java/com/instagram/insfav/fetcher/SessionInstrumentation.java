@@ -82,19 +82,35 @@ final class SessionInstrumentation {
                         @Override public void onPageFinished(WebView view,String url) {
                             if (!InstagramSession.ORIGIN.equals(url)) return;
                             if(seed) {
-                                web.evaluateJavascript("localStorage.setItem('session-fixture','offline');true", ignored -> {
+                                web.evaluateJavascript("localStorage.setItem('session-fixture','offline');localStorage.getItem('session-fixture')", stored -> {
+                                    if(!"\"offline\"".equals(stored)) {
+                                        failure.set(new AssertionError("Site storage write was not observable; package="+c.getPackageName()+" stored="+stored));
+                                        web.destroy(); done.countDown(); return;
+                                    }
                                     m.setCookie(InstagramSession.ORIGIN,"sessionid="+value+"; Max-Age=604800; Secure; HttpOnly; SameSite=Lax",accepted -> {
                                         if(!Boolean.TRUE.equals(accepted))failure.set(new AssertionError("Cookie rejected"));
-                                        m.flush(); web.destroy(); done.countDown();
+                                        m.flush();
+                                        // WebView commits DOM storage asynchronously; close only after the write has settled.
+                                        new Handler(Looper.getMainLooper()).postDelayed(() -> { web.destroy(); done.countDown(); }, 350);
                                     });
                                 });
                             } else {
                                 String cookies=m.getCookie(InstagramSession.ORIGIN);
                                 if(cookies==null||!cookies.contains("sessionid="+value))failure.set(new AssertionError("Browser cookie did not survive; package="+c.getPackageName()+" cookiePresent="+(cookies!=null)+" cookieNames="+(cookies==null?"[]":java.util.Arrays.toString(java.util.Arrays.stream(cookies.split(";")).map(part -> part.trim().split("=")[0]).toArray()))));
-                                web.evaluateJavascript("localStorage.getItem('session-fixture')", stored -> {
-                                    if(!"\"offline\"".equals(stored))failure.set(new AssertionError("Site storage did not survive; package="+c.getPackageName()+" stored="+stored));
-                                    web.destroy();done.countDown();
+                                Handler storageHandler=new Handler(Looper.getMainLooper());
+                                long storageDeadline=SystemClock.elapsedRealtime()+5000;
+                                Runnable[] verifyStorage=new Runnable[1];
+                                verifyStorage[0]=() -> web.evaluateJavascript("localStorage.getItem('session-fixture')", stored -> {
+                                    if("\"offline\"".equals(stored)) {
+                                        web.destroy(); done.countDown(); return;
+                                    }
+                                    if(SystemClock.elapsedRealtime()>=storageDeadline) {
+                                        failure.set(new AssertionError("Site storage did not survive; package="+c.getPackageName()+" stored="+stored+" after=5000ms"));
+                                        web.destroy(); done.countDown(); return;
+                                    }
+                                    storageHandler.postDelayed(verifyStorage[0],100);
                                 });
+                                verifyStorage[0].run();
                             }
                         }
                     });
