@@ -1,8 +1,8 @@
 html.insfav-scroll-style{scrollbar-width:none}
 html.insfav-scroll-style::-webkit-scrollbar{display:none}
 html.insfav-scroll-style #main-scroll{top:12px;right:var(--scroll-edge);left:auto;width:26px;gap:8px;transition:opacity 160ms ease}
-html.insfav-scroll-style #main-scroll.idle{opacity:0}
-html.insfav-scroll-style #main-scroll.idle button{pointer-events:auto;transform:translateX(8px)}
+html.insfav-scroll-style #main-scroll.idle{opacity:1;pointer-events:auto}
+html.insfav-scroll-style #main-scroll.idle button{opacity:1;pointer-events:auto;transform:none}
 html.insfav-scroll-style #main-scroll.idle #scroll-thumb{pointer-events:auto;transform:none}
 html.insfav-scroll-style #main-scroll button{width:26px;min-width:26px;min-height:34px;height:34px;padding:0;border:0;border-radius:18px;background:transparent;color:#aaa;display:flex;align-items:center;justify-content:center;transform:none}
 html.insfav-scroll-style #main-scroll svg{width:16px;height:16px;stroke-width:1.5}

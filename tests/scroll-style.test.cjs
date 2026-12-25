@@ -61,6 +61,14 @@ test('scrollbar style uses the existing thumb and draws the grip without extra D
   assert.match(css, /#scroll-thumb>span\{display:none\}/, "INSFAV style hides the Plus ball without changing shared scroll logic");
   assert.match(css, /#scroll-thumb:after\{[^}]*content:""/);
   assert.match(css, /#scroll-thumb\.dragging:after/);
+  assert.match(css, /html\\.insfav-scroll-style #main-scroll\\.idle\\{opacity:1;pointer-events:auto\\}/,
+    'INSFAV keeps the entire idle scrollbar visible');
+  assert.match(css, /html\\.insfav-scroll-style #main-scroll\\.idle button\\{opacity:1;pointer-events:auto;transform:none\\}/,
+    'INSFAV keeps idle arrow controls visible and interactive');
+  assert.match(css, /html\\.insfav-scroll-style #main-scroll\\.idle #scroll-thumb\\{pointer-events:auto;transform:none\\}/,
+    'INSFAV keeps the scroll thumb in its visible position');
+  assert.doesNotMatch(css, /html\\.insfav-scroll-style #main-scroll\\.idle\\{opacity:0\\}/,
+    'INSFAV must not fade out the whole scrollbar');
   assert.equal(read('app/src/main/assets/scroll-style.css'), css,
     'packaged scrollbar CSS must exactly match the web source');
   assert.equal(read('app/src/main/assets/scroll-style.js'), read('web/static/scroll-style.js'),

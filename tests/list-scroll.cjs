@@ -234,6 +234,20 @@ const {chromium}=require('playwright');
   check(await page.locator('#list').evaluate(node=>node.clientWidth)===idleWidth,'Revealing controls never resizes the list');
   await pointer('pointerup',{target:'#scroll-thumb'});await page.clock.runFor(3000);
   const frames=(await metrics(page)).frames;await page.clock.runFor(10000);check((await metrics(page)).frames===frames,'Idle controls do not poll or schedule continuous frames');
+  await page.evaluate(()=>document.documentElement.classList.add('insfav-scroll-style'));
+  const insfavIdleState=await page.locator('#main-scroll').evaluate(rail=>{
+   const arrow=rail.querySelector('#scroll-end'),thumb=rail.querySelector('#scroll-thumb');
+   const railStyle=getComputedStyle(rail),arrowStyle=getComputedStyle(arrow),thumbStyle=getComputedStyle(thumb),rect=thumb.getBoundingClientRect();
+   return {idle:rail.classList.contains('idle'),railOpacity:railStyle.opacity,railPointerEvents:railStyle.pointerEvents,
+    arrowOpacity:arrowStyle.opacity,arrowPointerEvents:arrowStyle.pointerEvents,arrowTransform:arrowStyle.transform,
+    thumbTransform:thumbStyle.transform,thumbInsideViewport:rect.left>=0&&rect.right<=innerWidth};
+  });
+  check(insfavIdleState.idle&&insfavIdleState.railOpacity==='1'&&insfavIdleState.railPointerEvents==='auto'&&
+   insfavIdleState.arrowOpacity==='1'&&insfavIdleState.arrowPointerEvents==='auto'&&
+   insfavIdleState.arrowTransform==='none'&&insfavIdleState.thumbTransform==='none'&&insfavIdleState.thumbInsideViewport,
+   'INSFAV style keeps the idle scrollbar, arrows and thumb visible and interactive: '+JSON.stringify(insfavIdleState));
+  await page.locator('#scroll-end').click({force:true});await page.clock.runFor(32);
+  check((await metrics(page)).top===(await metrics(page)).max,'INSFAV idle arrow remains usable to reach the end of the list');
   await page.close();
 
   // Trusted Chromium touch input verifies capture, cancellation and normal list swiping.
