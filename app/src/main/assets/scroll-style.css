@@ -9,6 +9,7 @@ html.insfav-scroll-style #main-scroll svg{width:16px;height:16px;stroke-width:1.
 html.insfav-scroll-style #scroll-track{position:relative;flex:1;width:26px;min-height:56px;margin-top:0}
 html.insfav-scroll-style #scroll-track:before{content:"";position:absolute;top:0;bottom:0;left:18px;width:1px;background:#111}
 html.insfav-scroll-style #scroll-thumb{position:absolute;left:11px;width:15px;min-height:42px;display:block;border-radius:18px;cursor:grab;transition:none}
+html.insfav-scroll-style #scroll-thumb>span{display:none}
 html.insfav-scroll-style #scroll-thumb:before{content:"";position:absolute;inset:0 1px;border:1px solid #111;border-radius:18px;background:#555;transition:background-color 120ms,box-shadow 120ms}
 html.insfav-scroll-style #scroll-thumb:after{content:"";position:absolute;right:100%;top:50%;transform:translateY(-50%);width:15px;height:34px;border:1px solid #222;border-radius:10px 0 0 10px;background:linear-gradient(to right,transparent 5px,#aaa 5px,#aaa 6px,transparent 6px,transparent 9px,#aaa 9px,#aaa 10px,transparent 10px) center/100% 16px no-repeat,rgba(51,51,51,.87);pointer-events:none}
 html.insfav-scroll-style #scroll-thumb.dragging{box-shadow:none}
