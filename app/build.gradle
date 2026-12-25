@@ -44,9 +44,9 @@ tasks.register('jacocoDebugReport', JacocoReport) {
 // Coverage measures our code; instrumenting the Android/Robolectric frameworks adds no app coverage.
 tasks.withType(Test).configureEach {
     jacoco { enabled = !project.hasProperty('benchmark'); includeNoLocationClasses = true; includes = ['com.instagram.insfav.*']; excludes = ['com.instagram.insfav.R', 'com.instagram.insfav.R$*', 'com.instagram.insfav.BuildConfig'] }
-    // Robolectric fetches Android SDK artifacts at test runtime. Use Maven Central's
-    // canonical endpoint instead of repo1.maven.org to avoid intermittent mirror failures.
-    systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+    // Robolectric fetches Android SDK artifacts at test runtime. Use Google's
+    // Maven Central mirror to avoid intermittent throttling of the canonical endpoint.
+    systemProperty 'robolectric.dependency.repo.url', 'https://maven-central.storage-download.googleapis.com/maven2'
 }
 
 // Fail before packaging if generated WebView assets no longer match their web sources.

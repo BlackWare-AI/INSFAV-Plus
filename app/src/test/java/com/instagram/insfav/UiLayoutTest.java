@@ -21,6 +21,23 @@ public class UiLayoutTest {
     assertEquals(5, UiLayout.choice(c));
   }
   @Test
+  public void scrollStyleDefaultsToPlusAndPersistsIndependently() throws Exception {
+    android.content.Context c = RuntimeEnvironment.getApplication();
+    c.getSharedPreferences("plus-ui", 0).edit().clear().commit();
+    assertEquals(0, UiLayout.scrollStyleChoice(c));
+    UiLayout.save(c, 3);
+    UiLayout.saveFolder(c, 4);
+    UiLayout.saveScrollStyle(c, 1);
+    assertEquals(1, UiLayout.scrollStyleChoice(c));
+    assertEquals(3, UiLayout.choice(c));
+    assertEquals(4, UiLayout.folderChoice(c));
+    UiLayout.saveScrollStyle(c, 0);
+    assertEquals(0, UiLayout.scrollStyleChoice(c));
+    assertThrows(java.io.IOException.class, () -> UiLayout.saveScrollStyle(c, 2));
+    assertEquals(0, UiLayout.scrollStyleChoice(c));
+  }
+
+  @Test
   public void folderColumnsPersistIndependentlyFromAccountColumns() throws Exception {
     android.content.Context c = RuntimeEnvironment.getApplication();
     c.getSharedPreferences("plus-ui", 0).edit().clear().commit();
