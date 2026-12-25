@@ -128,10 +128,10 @@
     "bundleSha256": "4941d2f7e1805f4855d19a0a1ec97328e0c9c9788c250bd6320374011da85e90"
   },
   "scroll-style.css": {
-    "sourceBytes": 2329,
-    "bundleBytes": 2329,
-    "sourceSha256": "ed8c3729067946c7d366ed3c3a8f3b67c3911ec4e25e31c39c2b926920897b87",
-    "bundleSha256": "ed8c3729067946c7d366ed3c3a8f3b67c3911ec4e25e31c39c2b926920897b87"
+    "sourceBytes": 2348,
+    "bundleBytes": 2348,
+    "sourceSha256": "449d7fab4cc175ec88c800944a0c95fe7c34400daf376d134f335b53b3b6380f",
+    "bundleSha256": "449d7fab4cc175ec88c800944a0c95fe7c34400daf376d134f335b53b3b6380f"
   },
   "scroll-style.js": {
     "sourceBytes": 1719,
