@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2 (build 31)
+
+- Added a persistent scrollbar style choice in Settings: the existing Plus scrollbar remains the default, with the compact INSFAV scrollbar available as an alternative.
+- Added native and browser-preview regression coverage for style selection, saved preference restoration, packaged web assets and the CSS-only protruding grip.
+- Stabilized offline WebView DOM-storage durability verification across activity recreation and process restart.
+
 ## 1.2.1 (build 30)
 
 - Reduced matrix avatar favorite long-press from three seconds to one second for touch, mouse and pen input.
