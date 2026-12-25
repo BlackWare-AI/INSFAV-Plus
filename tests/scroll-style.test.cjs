@@ -56,7 +56,9 @@ test('scrollbar style uses the existing thumb and draws the grip without extra D
   assert.match(source, /id="scroll-style-choice"/);
   assert.match(source, /href="scroll-style\.css"/);
   assert.match(source, /src="scroll-style\.js"/);
+  assert.match(source, /id="scroll-thumb"[^>]*><span><\/span><\/div>/, "Plus keeps its existing inner scroll ball");
   assert.doesNotMatch(source, /id="scroll-grip"/);
+  assert.match(css, /#scroll-thumb>span\{display:none\}/, "INSFAV style hides the Plus ball without changing shared scroll logic");
   assert.match(css, /#scroll-thumb:after\{[^}]*content:""/);
   assert.match(css, /#scroll-thumb\.dragging:after/);
   assert.equal(read('app/src/main/assets/scroll-style.css'), css,
