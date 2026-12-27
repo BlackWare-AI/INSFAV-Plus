@@ -36,7 +36,7 @@ Opening the app does not automatically start a bulk download.
 
 Add accounts from the HD Viewer or by long-pressing an avatar in grid view. Favorite usernames are included in Favorites JSON export/import.
 
-When an HD image is saved manually, its original can be archived in `.thumbnails/HDarchive`. Changed photos are kept as separate versions; identical images are not duplicated. Removing an account from Favorites does not delete its archived images. Archive images are separate from the Favorites JSON file.
+An original HD image is archived when the HD Viewer is opened manually or an avatar long-press starts an HD download; the archive is stored in `.thumbnails/HDarchive`. Changed photos are kept as separate versions; identical images are not duplicated. Removing an account from Favorites does not delete its archived images. Archive images are separate from the Favorites JSON file.
 
 Instagram sessions are handled in the app's WebView. Saved cookie copies are encrypted locally and are not included in diagnostics or shared with other apps. Expired or server-revoked sessions cannot be restored by the app.
 
@@ -65,5 +65,5 @@ Package: `com.instagram.insfav.plus`. Release APKs are built by the signed GitHu
 ## Links
 
 - [App update and recovery guide](docs/app-updates.md)
-- [Releases](https://github.com/BlackWare-AI/INSFAV-Plus/releases
+- [Releases](https://github.com/BlackWare-AI/INSFAV-Plus/releases)
 - [INSFAV project](https://github.com/BlackWare-AI/INSFAV)
